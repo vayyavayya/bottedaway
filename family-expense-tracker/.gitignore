@@ -8,3 +8,6 @@ supabase/.temp
 
 # Netlify CLI local state
 .netlify/
+
+# Python bytecode (tests, scripts)
+__pycache__/

@@ -16,24 +16,31 @@ Commands:
                                                         set status (+ reply shown in the app)
 
 Statuses: new, in_progress, needs_info, shipped, declined.
+
+Live mode: the live worker (hearth-live.py) runs Claude with HEARTH_SQL_GUARD=1. With
+that set, `sql` refuses deletes, drops, truncates, grants, policy and role changes, new
+tables and views, SECURITY DEFINER functions, writes to auth/membership/bank-connection
+tables and server-side file or program access — those need the household owner, not an
+unattended run.
 """
 
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
-API = "https://api.supabase.com"
+API = os.environ.get("HEARTH_API_BASE", "https://api.supabase.com")   # override only for tests
 STATUSES = ("new", "in_progress", "needs_info", "shipped", "declined")
 OPEN_STATUSES = ("new", "in_progress")
 
 
 def load_credentials():
-    env_file = Path.home() / ".config" / "hearth" / "env"
+    env_file = Path(os.environ.get("HEARTH_ENV_FILE") or Path.home() / ".config" / "hearth" / "env")
     file_vals = {}
     if env_file.exists():
         for line in env_file.read_text().splitlines():
@@ -93,8 +100,50 @@ FEEDBACK_COLUMNS = """
 """
 
 
+# What an unattended (live-mode) run may not do. Matched case-insensitively after
+# comments and single-quoted literals are removed, so a reply text that says "drop" is
+# fine, but a DELETE hidden inside a function body is not.
+GUARDED = [
+    (r"\bdrop\b", "DROP"),
+    (r"\btruncate\b", "TRUNCATE"),
+    (r"\bdelete\b", "DELETE"),
+    (r"\b(grant|revoke)\b", "GRANT/REVOKE"),
+    (r"\b(create|alter)\s+(role|user|policy)\b", "role or policy changes"),
+    (r"\balter\s+default\s+privileges\b", "default privileges"),
+    (r"\b(disable|no\s+force)\s+row\s+level\s+security\b", "turning off Row Level Security"),
+    (r"\bdisable\s+trigger\b", "disabling triggers"),
+    (r"\bsecurity\s+definer\b", "SECURITY DEFINER functions"),
+    (r"\bcreate\s+(unlogged\s+)?table\b", "new tables (they need access rules)"),
+    (r"\bcreate\s+(or\s+replace\s+)?(materialized\s+)?view\b", "views (they can bypass Row Level Security)"),
+    (r"\bset\s+(local\s+)?(role|session\s+authorization)\b", "switching roles"),
+    (r"\b(insert\s+into|update|alter\s+table)\s+(only\s+)?(\"?auth\"?\s*\.|\"?storage\"?\s*\.)", "auth/storage tables"),
+    (r"\b(insert\s+into|update|alter\s+table)\s+(only\s+)?(public\s*\.\s*)?\"?(households|household_members|bank_connections)\b",
+     "households, memberships or bank connections"),
+    (r"\b(copy\b[^;]*\bprogram\b|pg_read_file|pg_read_binary_file|pg_ls_dir|lo_import|lo_export|dblink|pg_execute_server_program)",
+     "server-side file or program access"),
+]
+
+
+def guard_sql(text):
+    """Return the reason the SQL is refused in live mode, or None."""
+    t = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    t = re.sub(r"--[^\n]*", " ", t)
+    t = re.sub(r"[eE]?'(?:[^']|'')*'", "''", t)
+    for pattern, what in GUARDED:
+        if re.search(pattern, t, flags=re.I):
+            return what
+    return None
+
+
 def cmd_sql(args):
-    print(json.dumps(run_sql(Path(args.file).read_text()), indent=2, default=str))
+    text = Path(args.file).read_text()
+    if os.environ.get("HEARTH_SQL_GUARD") == "1":
+        why = guard_sql(text)
+        if why:
+            print(f"hearthctl: refused in live mode ({why}). Changes like this need the household owner: "
+                  "set the item to needs_info with a one-line plan instead.", file=sys.stderr)
+            sys.exit(3)
+    print(json.dumps(run_sql(text), indent=2, default=str))
 
 
 def cmd_feedback_list(args):

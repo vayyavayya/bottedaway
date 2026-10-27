@@ -1,13 +1,35 @@
 # Hearth feedback loop — runbook for Claude
 
-Household members send feedback from the app (💬 **Feedback** in the top bar, or
-**Settings → Feedback**). It lands in the private `feedback` table in Supabase. This
-runbook is how Claude works through that inbox: fix data, fix bugs, build small
-improvements, deploy, and reply. Replies appear in the app next to each item.
+Household members talk to Claude from the app (🛠️ **Improve** in the top bar, or
+**Settings → Improve Hearth**). Each message lands in the private `feedback` table in
+Supabase. This runbook is how Claude works through it: fix data, fix bugs, build small
+improvements, deploy, and reply. Replies appear live in the box.
 
-It runs on the Mac (via a Claude Cowork scheduled task, or on demand: *"process Hearth
-feedback now"*), because that is where the repo, the Supabase CLI and the Netlify deploy
-live.
+It runs on the Mac, because that is where the repo, the Supabase CLI and the Netlify deploy
+live — normally in **live mode** (below): a worker hands each new message to Claude Code
+within seconds. A batch run (*"process Hearth feedback now"*) works the same way.
+
+## Live mode (`scripts/hearth-live.py`)
+
+- `scripts/install-live-worker.sh` sets it up: a separate checkout at `~/src/hearth-live`
+  (your own working copy is never touched), launchd agent `com.ajit.hearth-live`, and a
+  22:00 digest (through Hermes, if `HEARTH_TELEGRAM` is set when installing). Logs: `~/Library/Logs/hearth-live.log`; state
+  and one transcript per run: `~/.local/state/hearth-live/`.
+- Every ~15 s it writes a heartbeat (`service_heartbeats`) — the app shows *online*, *busy*,
+  *paused* or *offline* from it — and looks for `new` items. It claims one, runs
+  `claude -p` on that item only in `dontAsk` mode with a short tool allowlist (edits only in
+  `web/`, `supabase/`, `scripts/`, `tests/` and `*.md`; hearthctl, git, node --check, Netlify
+  and function deploys; no web tools), and with `HEARTH_SQL_GUARD=1`, which makes
+  `hearthctl.py sql` refuse deletes, drops, new tables/views/policies, grants, SECURITY
+  DEFINER and writes to auth or membership tables. Those need the household owner: answer
+  `needs_info` with a two-line plan.
+- Failures retry twice (2 and 10 minutes later), then the item goes back to the sender as
+  `needs_info` and the owner gets a notification. A Claude usage limit pauses the worker until
+  the reset time; the waiting items say so. At most 8 runs an hour / 40 a day.
+- `python3 ~/.local/lib/hearth-live/hearth-live.py doctor --live-claude` checks everything;
+  `… status` shows pauses and attempts; `scripts/install-live-worker.sh --uninstall` stops it.
+- A batch run should skip items that are `in_progress` and were updated in the last 30
+  minutes — the live worker has them.
 
 ## One-time prerequisites
 
@@ -40,7 +62,7 @@ live.
 
    | Kind | What to do |
    |------|------------|
-   | `data` — wrong category, amount, missing or duplicate transaction, transfer shown as spending | Inspect the rows with SQL (`hearthctl.py sql <file>`, scoped to the item's `household_id`). Fix the specific rows. If the merchant recurs, add a `category_rules` row (pattern → category) so it sticks. For self-transfers use `transfer_names` (`is_exception = true` for "this is real money, not an internal move"). Prefer re-categorizing or setting `excluded`; never delete transactions. |
+   | `data` — wrong category, amount, missing or duplicate transaction, transfer shown as spending | Inspect the rows with SQL (`hearthctl.py sql <file>`, scoped to the item's `household_id`). Fix the specific rows. If the merchant recurs, add a `category_rules` row (pattern → category) so it sticks. When direction or size matters — e.g. card payments at a workplace canteen are food, but the salary from the same employer is income — add a `category_overrides` row instead (prefix, `direction`, `max_amount`; applied on insert, see migration 0010). For self-transfers use `transfer_names` (`is_exception = true` for "this is real money, not an internal move"). Prefer re-categorizing or setting `excluded`; never delete transactions. |
    | `bug` | Reproduce from the context. Find the root cause in `web/` or `supabase/functions/`, make the smallest fix, and verify it (`node --check` on changed JS; serve `web/` with `python3 -m http.server` and load the affected screen). |
    | `idea` | Build it if it is small and clearly in scope (a UI tweak, a new insight, a filter, a better label). If it is large, ambiguous, or reshapes the data model, set `needs_info` with one concrete question or a two-line plan for approval. |
    | `other` | Answer it directly in the reply; build or fix only if it is clearly asked for. |
@@ -59,8 +81,8 @@ live.
    ```
    Use `declined` with an honest reason, or `needs_info` with one specific question.
    Write the note for the family, not for a developer: plain language, address the author
-   by name, say what changed and where to see it, and say "close and reopen Hearth to get
-   the update" when code was deployed. Two to four sentences.
+   by name, say what changed and where to see it, and say "tap Reload to see it" when code
+   was deployed (the box shows a Reload button). Two to four sentences.
 
    > *Example:* "Thanks Priya — Rewe was landing in Shopping. I moved this month's three
    > Rewe payments to Groceries and added a rule so future ones go there too."
@@ -88,6 +110,13 @@ live.
 |--------|-----------|---------|
 | `new` | Received | Waiting for the next run |
 | `in_progress` | Working on it | Claimed by a run |
-| `needs_info` | Question for you | Reply in the note; the app shows a **Reply** button |
+| `needs_info` | Question for you | Reply in the note; the app shows an **Answer** button |
 | `shipped` | Done ✓ | Fixed or built, and deployed |
 | `declined` | Not planned | Reason in the note |
+
+## Undo
+
+The box offers **Undo** on shipped items. It sends a new item: *"Undo, please: revert what
+you shipped for request `<first 8 hex of the id>` (…)"*. Find the commit with
+`git log --grep=<8 hex>`, `git revert` it, redeploy, reply. Data fixes are undone by
+restoring the previous categories (the commit or the item's note says what they were).
