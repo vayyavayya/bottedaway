@@ -2,10 +2,12 @@ import { supabase, CONFIG_OK, DEFAULT_CURRENCY } from './supabaseClient.js';
 import * as store from './store.js';
 import { money, fmtDate, monthLabel, esc, donutSVG, toast, DOC_TYPES } from './ui.js';
 
+const APP_VERSION = '2026-10-27.1';
 const appEl = document.getElementById('app');
 
 const state = {
   session: null,
+  userId: null,
   household: null,
   membership: null,
   categories: [],
@@ -19,9 +21,27 @@ const state = {
 
 // ------------------------------------------------------------------ boot
 (async function boot() {
+  console.log('Hearth', APP_VERSION);
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
   }
+  // Keep bottom sheets above the on-screen keyboard (iOS doesn't resize the layout viewport).
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const setVv = () => {
+      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      document.documentElement.style.setProperty('--vvtop', `${Math.round(vv.offsetTop)}px`);
+    };
+    vv.addEventListener('resize', setVv);
+    vv.addEventListener('scroll', setVv);
+    setVv();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) improveSchedule();   // stops polling while in the background
+    else if (state.household) improveRefresh();
+  });
   if (!CONFIG_OK) return renderConfigMissing();
 
   state.session = await store.auth.session();
@@ -42,9 +62,11 @@ async function afterLogin() {
     if (!hh) return renderOnboarding();
     state.household = hh.household;
     state.membership = hh.membership;
+    state.userId = await store.auth.userId();
     state.categories = await store.getCategories(hh.household.id);
     state.view = 'home';
     renderShell();
+    improveRefresh();
   } catch (e) {
     renderError(e);
   }
@@ -190,7 +212,7 @@ function renderShell() {
   mount(`
     <div class="topbar">
       <div><h1>Hearth</h1><div class="sub">${esc(subtitle)}</div></div>
-      <button id="fb-open" aria-label="Send feedback">💬 Feedback</button>
+      <button id="fb-open" aria-label="Improve Hearth — talk to Claude">🛠️ Improve</button>
     </div>
     <div class="view" id="view"></div>
     <button class="fab" id="fab" title="Add bill">＋</button>
@@ -205,7 +227,7 @@ function renderShell() {
   appEl.querySelectorAll('.tabbar button').forEach((b) =>
     b.addEventListener('click', () => { state.view = b.dataset.view; renderView(); }));
   appEl.querySelector('#fab').addEventListener('click', () => { state.view = 'capture'; renderView(); });
-  appEl.querySelector('#fb-open').addEventListener('click', () => openFeedbackSheet());
+  appEl.querySelector('#fb-open').addEventListener('click', () => openImproveBox());
   renderView();
 }
 
@@ -645,7 +667,7 @@ async function viewSettings() {
   const [email, members, feedback] = await Promise.all([
     store.auth.email(),
     store.getMembers(state.household.id),
-    store.listFeedback(state.household.id).catch(() => null), // null → table not deployed yet
+    store.listFeedback(state.household.id, 5).catch(() => null), // null → table not deployed yet
   ]);
   const memberRows = members.map((m) =>
     `<div class="kv"><span class="k">${esc(m.display_name || 'Member')}</span><span>${m.role}</span></div>`).join('');
@@ -664,10 +686,10 @@ async function viewSettings() {
     </section>
 
     <section class="card">
-      <div class="section-title" style="margin:0 0 8px">Feedback & requests</div>
-      <p class="muted" style="margin:0 0 12px">Spotted a bug, a wrong number, or want something new? Tell Claude —
-      it works through your feedback, ships the improvements, and replies right here.</p>
-      <button class="btn" id="fb-new">💬 Send feedback</button>
+      <div class="section-title" style="margin:0 0 8px">Improve Hearth</div>
+      <p class="muted" style="margin:0 0 12px">Tell Claude what to change, fix or add. It makes the change,
+      deploys it and replies in the box — usually within minutes.</p>
+      <button class="btn" id="fb-new">🛠️ Open Improve Hearth</button>
       <div class="fb-list">${feedbackList}</div>
     </section>
 
@@ -679,6 +701,7 @@ async function viewSettings() {
     <section class="card">
       <div class="section-title" style="margin:0 0 8px">Account</div>
       <div class="kv"><span class="k">Signed in as</span><span>${esc(email || '')}</span></div>
+      <div class="kv"><span class="k">App version</span><span><code>${APP_VERSION}</code></span></div>
       <button class="btn danger" id="signout" style="margin-top:12px">Sign out</button>
     </section>
 
@@ -693,20 +716,24 @@ async function viewSettings() {
     catch { toast(state.household.invite_code); }
   });
   v.querySelector('#signout').addEventListener('click', () => store.auth.signOut());
-  v.querySelector('#fb-new').addEventListener('click', () => openFeedbackSheet());
+  v.querySelector('#fb-new').addEventListener('click', () => openImproveBox());
   v.querySelectorAll('[data-fb-reply]').forEach((b) => b.addEventListener('click', () => {
     const original = feedback?.find((f) => f.id === b.dataset.fbReply);
-    const quote = original ? original.message.slice(0, 80).replace(/\s+/g, ' ') : '';
-    openFeedbackSheet('other', quote ? `Re: “${quote}${original.message.length > 80 ? '…' : ''}” — ` : '');
+    openImproveBox('other', original ? `Re: “${quoteOf(original.message)}” — ` : '');
   }));
 }
 
-// ------------------------------------------------------------------ FEEDBACK
+// ------------------------------------------------------------------ IMPROVE HEARTH (live feedback box)
+// The household's direct line to Claude. Messages land in the `feedback` table; the
+// worker on the Mac (scripts/hearth-live.py) picks each one up within seconds, makes the
+// change, deploys it and writes the reply back. The box polls while it is open, so the
+// conversation updates live; with it closed, a slow poll keeps the badge current while
+// anything is still in progress.
 const FEEDBACK_KINDS = {
+  idea: { emoji: '💡', label: 'Change', hint: 'What should Claude change or add?' },
   bug: { emoji: '🐞', label: 'Bug', hint: 'What happened, and what did you expect instead?' },
-  idea: { emoji: '💡', label: 'Idea', hint: 'What would make Hearth more useful for you?' },
-  data: { emoji: '🔢', label: 'Wrong data', hint: 'Which number, transaction or category looks wrong — and what should it be?' },
-  other: { emoji: '💬', label: 'Other', hint: 'Anything on your mind about Hearth.' },
+  data: { emoji: '🔢', label: 'Data', hint: 'Which number, transaction or category is wrong, and what should it be?' },
+  other: { emoji: '💬', label: 'Question', hint: 'Ask Claude anything about Hearth.' },
 };
 
 const FEEDBACK_STATUS = {
@@ -715,6 +742,21 @@ const FEEDBACK_STATUS = {
   needs_info: 'Question for you',
   shipped: 'Done ✓',
   declined: 'Not planned',
+};
+
+const OPEN_STATUSES = new Set(['new', 'in_progress']);
+const LIVE_STALE_MS = 120000;   // the worker beats every ~15 s; two minutes of silence = offline
+
+const improve = {
+  items: [],              // newest first, as store.listFeedback returns them
+  hb: null,               // { last_seen, detail } of the Mac worker, or null
+  open: false,
+  timer: null,
+  known: new Map(),       // id → status at the previous poll, to notice replies
+  loadedAt: Date.now(),   // changes shipped after this need a reload to show up
+  kind: 'idea',
+  unread: 0,
+  sig: '',
 };
 
 // Where the sender was when they wrote it — enough for Claude to reproduce, no financial data.
@@ -726,67 +768,266 @@ function feedbackContext() {
     installed: window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true,
     user_agent: navigator.userAgent,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    app_version: APP_VERSION,
   };
 }
 
-function openFeedbackSheet(kind = 'bug', prefill = '') {
-  closeSheet();
-  let current = kind;
-  showSheet(`
-    <h2>💬 Feedback for Hearth</h2>
-    <p class="muted" style="margin:0 0 12px">Goes to Claude, who works through it, ships improvements,
-    and replies under <strong>Settings → Feedback</strong>.</p>
-    <div class="type-choice four" id="fb-kinds">
-      ${Object.entries(FEEDBACK_KINDS).map(([k, v]) => `<button type="button" data-kind="${k}" class="${k === kind ? 'active' : ''}">
-        <span class="e">${v.emoji}</span>${v.label}</button>`).join('')}
-    </div>
-    <form id="fb-form">
-      <div class="field"><textarea id="fb-msg" rows="5" maxlength="4000" required
-        placeholder="${esc(FEEDBACK_KINDS[kind].hint)}"></textarea></div>
-      <p class="muted fb-note">Includes which screen and month you were on and your device type.
-      Your transactions aren't attached — mention specifics (date, shop, amount) if they matter.</p>
-      <div id="fb-err"></div>
-      <button class="btn" type="submit">Send feedback</button>
-    </form>`);
-
-  const msg = document.getElementById('fb-msg');
-  msg.value = prefill;
-  msg.focus();
-  document.querySelectorAll('#fb-kinds button').forEach((b) => b.addEventListener('click', () => {
-    current = b.dataset.kind;
-    document.querySelectorAll('#fb-kinds button').forEach((x) => x.classList.toggle('active', x === b));
-    msg.placeholder = FEEDBACK_KINDS[current].hint;
-  }));
-
-  document.getElementById('fb-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const text = msg.value.trim();
-    const errBox = document.getElementById('fb-err');
-    errBox.innerHTML = '';
-    if (text.length < 3) {
-      errBox.innerHTML = '<div class="error-banner">Add a few words so Claude knows what you mean.</div>';
-      return;
-    }
-    const btn = e.target.querySelector('button[type=submit]');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    try {
-      await store.sendFeedback({
-        householdId: state.household.id,
-        authorName: state.membership?.display_name,
-        kind: current,
-        message: text,
-        context: feedbackContext(),
-      });
-      closeSheet();
-      toast('Sent to Claude ✓');
-      if (state.view === 'settings') viewSettings();
-    } catch (err) {
-      errBox.innerHTML = `<div class="error-banner">${esc(err.message || 'Could not send feedback')}</div>`;
-      btn.disabled = false; btn.textContent = 'Send feedback';
-    }
-  });
+function improveSchedule() {
+  clearTimeout(improve.timer);
+  improve.timer = null;
+  if (!state.household || document.hidden) return;
+  const busy = improve.items.some((f) => OPEN_STATUSES.has(f.status));
+  const ms = improve.open ? (busy ? 4000 : 15000) : (busy ? 30000 : 0);
+  if (ms) improve.timer = setTimeout(improveRefresh, ms);
 }
 
+async function improveRefresh() {
+  if (!state.household) return;
+  try {
+    const [items, hb] = await Promise.all([
+      store.listFeedback(state.household.id),
+      store.getHeartbeat('hearth-live'),
+    ]);
+    noticeReplies(items);
+    improve.items = items;
+    improve.hb = hb;
+    improve.error = null;
+  } catch (e) {
+    improve.error = e;      // offline, or the feedback table isn't deployed yet
+  }
+  if (improve.open) renderImproveThread();
+  paintImproveBadge();
+  improveSchedule();
+}
+
+function noticeReplies(items) {
+  const firstLoad = improve.known.size === 0;
+  for (const f of items) {
+    const before = improve.known.get(f.id);
+    if (!firstLoad && before && before !== f.status && !OPEN_STATUSES.has(f.status)) {
+      if (improve.open) continue;          // the open box shows it already
+      improve.unread += 1;
+      const yours = f.user_id && f.user_id === state.userId;
+      const whose = yours ? 'your' : `${f.author_name || 'a'}’s`;
+      toast(f.status === 'shipped' ? `Claude shipped ${whose} change ✓`
+        : f.status === 'needs_info' ? 'Claude has a question for you'
+          : 'Claude replied');
+    }
+    improve.known.set(f.id, f.status);
+  }
+}
+
+function paintImproveBadge() {
+  const btn = document.getElementById('fb-open');
+  if (!btn) return;
+  btn.querySelector('.dot')?.remove();
+  if (improve.unread > 0) btn.insertAdjacentHTML('beforeend', '<span class="dot" aria-label="New reply"></span>');
+}
+
+function shortTime(ts) {
+  const d = new Date(ts);
+  if (isNaN(d)) return '';
+  const hm = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const today = new Date();
+  return d.toDateString() === today.toDateString() ? hm
+    : `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${hm}`;
+}
+
+// What the live worker is doing right now, from its heartbeat.
+function liveState() {
+  const hb = improve.hb;
+  if (!hb) return { cls: 'unknown', text: 'Claude on the Mac picks up each message and replies here.', pending: 'Waiting for Claude.' };
+  const d = hb.detail || {};
+  if (Date.now() - Date.parse(hb.last_seen) > LIVE_STALE_MS) {
+    return {
+      cls: 'off',
+      text: `Claude’s Mac is offline (last seen ${shortTime(hb.last_seen)}) — messages wait until it’s back.`,
+      pending: 'Queued — waiting for the Mac to come online.',
+    };
+  }
+  if (d.paused_until && Date.parse(d.paused_until) > Date.now()) {
+    const why = d.reason === 'usage_limit' ? ' (Claude usage limit)' : d.reason === 'cap' ? ' (hourly limit)' : '';
+    return {
+      cls: 'paused',
+      text: `Claude is paused until ${shortTime(d.paused_until)}${why} — messages queue until then.`,
+      pending: `Queued — Claude resumes at ${shortTime(d.paused_until)}.`,
+    };
+  }
+  if (d.busy) return { cls: 'on', text: 'Claude is online — working on a request now.', pending: 'Queued — Claude takes this one next.' };
+  return { cls: 'on', text: 'Claude is online — a change usually takes 2–10 minutes.', pending: 'Claude picks this up in a moment.' };
+}
+
+function openImproveBox(kind = improve.kind, prefill = '') {
+  closeSheet();
+  improve.open = true;
+  improve.unread = 0;
+  improve.kind = FEEDBACK_KINDS[kind] ? kind : 'idea';
+  improve.sig = '';
+  paintImproveBadge();
+  showSheet(`
+    <div class="imp-top">
+      <h2>🛠️ Improve Hearth</h2>
+      <button type="button" class="imp-close" id="imp-close" aria-label="Close">✕</button>
+    </div>
+    <div id="imp-live" class="imp-live"></div>
+    <div id="imp-thread" class="imp-thread" aria-live="polite"></div>
+    <form id="imp-form" class="imp-compose">
+      <div class="imp-kinds" id="imp-kinds" role="radiogroup" aria-label="Kind of message">
+        ${Object.entries(FEEDBACK_KINDS).map(([k, v]) => `<button type="button" role="radio" data-kind="${k}"
+          aria-checked="${k === improve.kind}" class="${k === improve.kind ? 'active' : ''}">${v.emoji} ${esc(v.label)}</button>`).join('')}
+      </div>
+      <div class="imp-row">
+        <textarea id="imp-msg" rows="2" maxlength="4000" aria-label="Message to Claude"
+          placeholder="${esc(FEEDBACK_KINDS[improve.kind].hint)}"></textarea>
+        <button class="btn imp-send" id="imp-send" type="submit" aria-label="Send">➤</button>
+      </div>
+      <div id="imp-err"></div>
+      <p class="imp-note">Claude sees which screen and month you’re on, not your transactions.
+      Mention the shop, date or amount if it matters.</p>
+    </form>`, { cls: 'improve', onClose: () => { improve.open = false; improveSchedule(); } });
+
+  const msg = document.getElementById('imp-msg');
+  msg.value = prefill;
+  const grow = () => { msg.style.height = 'auto'; msg.style.height = `${Math.min(msg.scrollHeight, 140)}px`; };
+  msg.addEventListener('input', grow);
+  grow();
+  if (prefill) { msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); }
+
+  document.getElementById('imp-close').addEventListener('click', closeSheet);
+  document.querySelectorAll('#imp-kinds button').forEach((b) => b.addEventListener('click', () => {
+    improve.kind = b.dataset.kind;
+    document.querySelectorAll('#imp-kinds button').forEach((x) => {
+      x.classList.toggle('active', x === b);
+      x.setAttribute('aria-checked', String(x === b));
+    });
+    msg.placeholder = FEEDBACK_KINDS[improve.kind].hint;
+  }));
+  msg.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) document.getElementById('imp-form').requestSubmit();
+  });
+  document.getElementById('imp-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await sendImprove(msg.value.trim(), improve.kind, msg);
+  });
+  document.getElementById('imp-thread').addEventListener('click', onThreadClick);
+
+  renderImproveThread(true);   // cached copy right away, then fresh data
+  improveRefresh();
+}
+
+async function sendImprove(text, kind, input) {
+  const errBox = document.getElementById('imp-err');
+  const btn = document.getElementById('imp-send');
+  if (errBox) errBox.innerHTML = '';
+  if (text.length < 3) {
+    if (errBox) errBox.innerHTML = '<div class="error-banner">Add a few words so Claude knows what you mean.</div>';
+    return false;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    const row = await store.sendFeedback({
+      householdId: state.household.id,
+      authorName: state.membership?.display_name,
+      kind,
+      message: text,
+      context: feedbackContext(),
+    });
+    improve.items = [row, ...improve.items.filter((f) => f.id !== row.id)];
+    improve.known.set(row.id, row.status);
+    if (input) { input.value = ''; input.style.height = 'auto'; }
+    if (improve.kind !== 'idea') document.querySelector('#imp-kinds [data-kind="idea"]')?.click();
+    renderImproveThread(true);
+    improveSchedule();
+    return true;
+  } catch (err) {
+    if (errBox) errBox.innerHTML = `<div class="error-banner">${esc(err.message || 'Could not send. Check your connection and try again.')}</div>`;
+    return false;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function onThreadClick(e) {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const f = improve.items.find((x) => x.id === b.dataset.id);
+  if (b.dataset.act === 'reload') {
+    b.disabled = true;
+    b.textContent = 'Reloading…';
+    const done = () => location.reload();
+    (navigator.serviceWorker?.getRegistration?.() ?? Promise.resolve(null))
+      .then((r) => r?.update()).catch(() => {}).finally(done);
+  } else if (b.dataset.act === 'answer' && f) {
+    const msg = document.getElementById('imp-msg');
+    msg.value = `Re: “${quoteOf(f.message)}” — `;
+    msg.dispatchEvent(new Event('input'));
+    msg.focus();
+    msg.setSelectionRange(msg.value.length, msg.value.length);
+    document.querySelector('#imp-kinds [data-kind="other"]')?.click();
+  } else if (b.dataset.act === 'undo' && f) {
+    if (!confirm('Ask Claude to undo this change?')) return;
+    sendImprove(`Undo, please: revert what you shipped for request ${f.id.slice(0, 8)} (“${quoteOf(f.message)}”) and redeploy.`, 'other', null);
+  }
+}
+
+function quoteOf(text) {
+  const q = String(text || '').replace(/\s+/g, ' ').trim();
+  return q.length > 80 ? `${q.slice(0, 80)}…` : q;
+}
+
+function renderImproveThread(forceBottom = false) {
+  const box = document.getElementById('imp-thread');
+  const liveEl = document.getElementById('imp-live');
+  if (!box || !liveEl) return;
+  const live = liveState();
+  const sig = JSON.stringify([improve.items.map((f) => [f.id, f.status, f.resolution_note, f.updated_at]),
+    live.cls, live.text, !!improve.error]);
+  if (sig === improve.sig && !forceBottom) return;     // nothing changed: don't disturb scrolling
+  improve.sig = sig;
+  liveEl.className = `imp-live ${live.cls}`;
+  liveEl.innerHTML = `<span class="dot"></span><span>${esc(live.text)}</span>`;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+  const items = [...improve.items].reverse();          // oldest first, like a chat
+  box.innerHTML = (improve.error && !items.length)
+    ? `<div class="imp-empty"><div class="big">📡</div>Can’t load the conversation right now.
+        ${/feedback/.test(String(improve.error?.message)) ? 'The latest database update may not be applied yet.' : 'Check your connection.'}</div>`
+    : items.length ? items.map((f) => threadItem(f, live)).join('')
+      : `<div class="imp-empty"><div class="big">🛠️</div>
+          <p>Tell Claude what to change, fix or add.<br>It makes the change, deploys it and replies here.</p>
+          <p class="muted">e.g. “Show coffee as its own line on Home” · “Make the month switcher bigger”</p></div>`;
+  if (forceBottom || atBottom) box.scrollTop = box.scrollHeight;
+}
+
+function threadItem(f, live) {
+  const mine = !!f.user_id && f.user_id === state.userId;
+  const k = FEEDBACK_KINDS[f.kind] || FEEDBACK_KINDS.other;
+  const who = mine ? 'You' : (f.author_name || 'Household');
+  const st = f.status;
+  let reply;
+  if (st === 'new') {
+    reply = `<div class="bubble claude pending"><span class="pill fb-new">Received</span>
+      <div class="b-text">${esc(f.resolution_note || live.pending)}</div></div>`;
+  } else {
+    const acts = [];
+    if (st === 'shipped' && Date.parse(f.updated_at) > improve.loadedAt) {
+      acts.push(`<button type="button" class="btn small" data-act="reload" data-id="${f.id}">Reload to see it</button>`);
+    }
+    if (st === 'shipped') acts.push(`<button type="button" class="linkish" data-act="undo" data-id="${f.id}">Undo</button>`);
+    if (st === 'needs_info') acts.push(`<button type="button" class="btn small secondary" data-act="answer" data-id="${f.id}">Answer</button>`);
+    reply = `<div class="bubble claude">
+      <span class="pill fb-${esc(st)}">${st === 'in_progress' ? '<span class="spinner tiny"></span>' : ''}${esc(FEEDBACK_STATUS[st] || st)}</span>
+      ${f.resolution_note ? `<div class="b-text">${esc(f.resolution_note).replace(/\n/g, '<br>')}</div>` : ''}
+      ${acts.length ? `<div class="b-acts">${acts.join('')}</div>` : ''}
+    </div>`;
+  }
+  return `<div class="turn" data-id="${f.id}">
+    <div class="bubble me${mine ? '' : ' other'}">${esc(f.message)}</div>
+    <div class="meta right">${esc(who)} · ${esc(shortTime(f.created_at))} · ${k.emoji} ${esc(k.label)}</div>
+    ${reply}
+  </div>`;
+}
+
+// Compact history for Settings.
 function feedbackItem(f) {
   const k = FEEDBACK_KINDS[f.kind] || FEEDBACK_KINDS.other;
   return `<div class="fb-item">
@@ -796,20 +1037,27 @@ function feedbackItem(f) {
     </div>
     <div class="fb-msg">${esc(f.message)}</div>
     ${f.resolution_note ? `<div class="fb-reply"><span class="who">Claude</span>${esc(f.resolution_note).replace(/\n/g, '<br>')}</div>` : ''}
-    ${f.status === 'needs_info' ? `<button class="btn small secondary" data-fb-reply="${f.id}">Reply</button>` : ''}
+    ${f.status === 'needs_info' ? `<button class="btn small secondary" data-fb-reply="${f.id}">Answer</button>` : ''}
   </div>`;
 }
 
 // ------------------------------------------------------------------ sheet
-function showSheet(inner) {
+function showSheet(inner, { cls = '', onClose = null } = {}) {
   const back = document.createElement('div');
-  back.className = 'sheet-backdrop';
+  back.className = `sheet-backdrop${cls ? ` ${cls}-open` : ''}`;
   back.id = 'sheet-backdrop';
-  back.innerHTML = `<div class="sheet"><div class="grab"></div>${inner}</div>`;
+  back.innerHTML = `<div class="sheet${cls ? ` ${cls}` : ''}"><div class="grab"></div>${inner}</div>`;
+  back.onSheetClose = onClose;
   back.addEventListener('click', (e) => { if (e.target === back) closeSheet(); });
   document.body.appendChild(back);
 }
-function closeSheet() { document.getElementById('sheet-backdrop')?.remove(); }
+function closeSheet() {
+  const back = document.getElementById('sheet-backdrop');
+  if (!back) return;
+  const cb = back.onSheetClose;
+  back.remove();
+  cb?.();
+}
 
 // ------------------------------------------------------------------ tiny utils
 function sum(arr) { return arr.reduce((s, x) => s + Number(x || 0), 0); }

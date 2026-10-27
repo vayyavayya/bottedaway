@@ -193,44 +193,80 @@ export async function updateTransactionCategory(txnId, categoryId) {
   if (error) throw error;
 }
 
-// ---------- Feedback ----------
+// ---------- Feedback / "Improve Hearth" box ----------
+const FEEDBACK_FIELDS = 'id, user_id, author_name, kind, message, status, resolution_note, created_at, updated_at';
+
+// Returns the inserted row so the box can show it immediately.
 export async function sendFeedback({ householdId, authorName, kind, message, context }) {
   const userId = await auth.userId();
-  const { error } = await supabase.from('feedback').insert({
+  const { data, error } = await supabase.from('feedback').insert({
     household_id: householdId,
     user_id: userId,
     author_name: authorName || null,
     kind,
     message,
     context,
-  });
+  }).select(FEEDBACK_FIELDS).single();
   if (error) throw error;
+  return data;
 }
 
-export async function listFeedback(householdId) {
+// Newest first.
+export async function listFeedback(householdId, limit = 50) {
   const { data, error } = await supabase
     .from('feedback')
-    .select('id, author_name, kind, message, status, resolution_note, created_at, updated_at')
+    .select(FEEDBACK_FIELDS)
     .eq('household_id', householdId)
     .order('created_at', { ascending: false })
-    .limit(50);
+    .limit(limit);
   if (error) throw error;
   return data || [];
 }
 
+// Heartbeat of the live worker on the Mac ({ last_seen, detail }), or null when it has
+// never run or the table isn't deployed yet.
+export async function getHeartbeat(name) {
+  const { data, error } = await supabase
+    .from('service_heartbeats')
+    .select('last_seen, detail')
+    .eq('name', name)
+    .maybeSingle();
+  if (error) return null;
+  return data;
+}
+
 // ---------- Assistant ----------
 export async function askAssistant(question, history) {
-  const { data, error } = await supabase.functions.invoke('ask', {
-    body: { question, history },
-  });
-  if (error) {
-    let msg = error.message || 'Assistant unavailable';
+  // Make sure the auth token is fresh before invoking (stale tokens after long
+  // background periods otherwise cause a one-off 401).
+  try { await supabase.auth.getSession(); } catch { /* ignore */ }
+
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const body = await error.context?.json?.();
-      if (body?.error) msg = body.error;
-    } catch { /* ignore */ }
-    throw new Error(msg);
+      const { data, error } = await supabase.functions.invoke('ask', {
+        body: { question, history },
+      });
+      if (error) {
+        let msg = error.message || 'Assistant unavailable';
+        try {
+          const body = await error.context?.json?.();
+          if (body?.error) msg = body.error;
+        } catch { /* ignore */ }
+        throw new Error(msg);
+      }
+      if (data?.error) throw new Error(data.error);
+      return data.answer;
+    } catch (e) {
+      lastErr = e;
+      const network = /failed to (send|fetch)|networkerror|load failed/i.test(String(e?.message));
+      if (network && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 1500));  // brief retry on flaky networks
+        continue;
+      }
+      if (network) throw new Error('Can’t reach the server — check your internet connection and try again.');
+      throw e;
+    }
   }
-  if (data?.error) throw new Error(data.error);
-  return data.answer;
+  throw lastErr;
 }

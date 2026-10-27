@@ -281,3 +281,58 @@ a { color: var(--teal-600); }
   .pill.fb-shipped { background: #10331f; color: #86efac; }
   .pill.fb-declined { background: #1e293b; color: #94a3b8; }
 }
+
+/* ---------- Improve Hearth (live box) ---------- */
+.topbar #fb-open { position: relative; }
+.topbar #fb-open .dot { position: absolute; top: 3px; right: 5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--amber-soft); box-shadow: 0 0 0 2px var(--teal-700); }
+.sheet-backdrop.improve-open { top: var(--vvtop, 0px); bottom: auto; height: var(--vvh, 100%); }
+.sheet.improve { display: flex; flex-direction: column; overflow: hidden;
+  height: min(92vh, calc(var(--vvh, 100vh) - 12px)); max-height: none;
+  padding-bottom: calc(12px + var(--safe-bottom)); }
+.imp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.imp-top h2 { margin: 2px 0 4px; }
+.imp-close { border: none; background: var(--surface-2); color: var(--text-dim); width: 34px; height: 34px;
+  border-radius: 50%; font-size: 0.9rem; flex: 0 0 auto; }
+.imp-live { display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: var(--text-dim);
+  margin: 0 0 10px; line-height: 1.35; }
+.imp-live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; margin-top: 4px; }
+.imp-live.on .dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
+.imp-live.paused .dot { background: var(--amber); }
+.imp-thread { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 16px; padding: 12px 2px;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.turn { display: flex; flex-direction: column; gap: 4px; }
+.bubble { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 0.93rem; line-height: 1.45;
+  overflow-wrap: anywhere; }
+.bubble.me { align-self: flex-end; white-space: pre-wrap; background: var(--teal-700); color: #fff;
+  border-bottom-right-radius: 5px; }
+.bubble.me.other { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.bubble.claude { align-self: flex-start; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-bottom-left-radius: 5px; margin-top: 4px; }
+.bubble.claude .b-text { margin-top: 6px; }
+.bubble.claude.pending .b-text { color: var(--text-dim); }
+.bubble.claude .b-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.bubble.claude .b-acts .btn.small { margin: 0; }
+.meta { font-size: 0.72rem; color: var(--text-faint); }
+.meta.right { align-self: flex-end; }
+.linkish { background: none; border: none; color: var(--teal-600); font-weight: 650; font-size: 0.85rem; padding: 6px 2px; }
+.spinner.tiny { display: inline-block; width: 10px; height: 10px; border-width: 2px; margin-right: 5px;
+  vertical-align: -1px; border-color: rgba(146, 64, 14, 0.3); border-top-color: currentColor; }
+.imp-empty { margin: auto; text-align: center; color: var(--text-dim); padding: 16px 12px; font-size: 0.9rem; }
+.imp-empty .big { font-size: 2rem; }
+.imp-empty p { margin: 8px 0 0; }
+.imp-compose { padding-top: 10px; }
+.imp-kinds { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 8px; scrollbar-width: none; }
+.imp-kinds button { border: 1px solid var(--border); background: var(--surface-2); color: var(--text-dim);
+  border-radius: 999px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; flex: 0 0 auto; }
+.imp-kinds button.active { border-color: var(--teal-500); color: var(--teal-600); background: rgba(20, 184, 166, 0.10); }
+.imp-row { display: flex; gap: 8px; align-items: flex-end; }
+.imp-row textarea { flex: 1; min-width: 0; resize: none; padding: 11px 13px; line-height: 1.4; max-height: 140px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.imp-row textarea:focus { outline: 2px solid var(--teal-500); border-color: transparent; }
+.imp-send { width: 46px; height: 46px; padding: 0; border-radius: 50%; flex: 0 0 auto; font-size: 1.05rem; }
+.imp-compose .error-banner { margin: 8px 0 0; }
+.imp-note { font-size: 0.74rem; color: var(--text-faint); margin: 6px 2px 0; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
