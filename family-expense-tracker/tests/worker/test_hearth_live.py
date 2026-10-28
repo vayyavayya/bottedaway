@@ -154,6 +154,9 @@ try:
           and not any(t.startswith("Bash(curl *") or t == "Bash" for t in allowed), f"tool allowlist is tight: {allowed}")
     check(argv[argv.index("--disallowedTools") + 1:argv.index("--disallowedTools") + 3] == ["WebFetch", "WebSearch"],
           "web tools removed")
+    prompt = argv[argv.index("-p") + 1]
+    check("repository is public" in prompt and "supabase/data-fixes/" in prompt and "push is refused, don't retry" in prompt,
+          "prompt: public repo (no household specifics, data SQL stays git-ignored), push is best-effort")
     check(c["env"]["HEARTH_SQL_GUARD"] == "1" and c["env"]["PROJECT_REF"] == "testref" and c["env"]["HEARTH_REPO"] is None,
           "claude env: SQL guard on, project ref passed, worker settings not leaked")
     check(state()["attempts"] == {} and len(state()["runs"]) == 1, "attempts cleared, run counted")

@@ -9,5 +9,8 @@ supabase/.temp
 # Netlify CLI local state
 .netlify/
 
+# One-off, household-specific data fixes (the repo is public)
+supabase/data-fixes/
+
 # Python bytecode (tests, scripts)
 __pycache__/

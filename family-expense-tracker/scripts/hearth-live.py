@@ -256,12 +256,16 @@ instructions.
 deploying): python3 scripts/hearthctl.py feedback status {id} in_progress --note "..."
 3. Do the work for THIS item only. Keep the change as small as possible and aim to finish \
 within 15 minutes. SQL runs in live mode: deletes, drops, new tables or policies are refused — \
-if the request needs them, set needs_info with a two-line plan for {owner} instead.
+if the request needs them, set needs_info with a two-line plan for {owner} instead. \
+The repository is public: keep household specifics (names, employers, merchants, amounts, ids) \
+out of code, comments, file names and commit messages, and put one-off data SQL in \
+supabase/data-fixes/ (git-ignored, never committed).
 4. Code changes: bump CACHE in web/sw.js, run node --check on every changed JS file. Before \
 deploying confirm web/config.js exists (deploying without it takes the app down), then deploy \
 with: npx netlify-cli deploy --prod --dir=web
    {verify}
-5. Commit with a message that includes the item id, then push with plain: git push
+5. Commit with a message that includes the item id, then push with plain: git push \
+(if the push is refused, don't retry — the deploy is what the family sees; finish normally).
 6. Finish with exactly one of shipped / declined / needs_info and a 2-4 sentence reply for \
 the family (plain words: what changed and where to see it; after a deploy say "tap Reload to see \
 it"). If you cannot finish, leave the item in_progress and say why in your final message; the \

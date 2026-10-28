@@ -67,7 +67,10 @@ ORIGIN="$(git -C "$SRC_ROOT" remote get-url origin)"
 BRANCH="$(git -C "$SRC_ROOT" branch --show-current)"
 [ -n "$BRANCH" ] && ok "branch $BRANCH from $ORIGIN" || bad "this checkout is on a detached HEAD"
 
-# ---- the worker's own checkout
+# ---- the worker's own checkout (run from inside it — e.g. on a Mac with no other checkout —
+# and it is used as is: nothing is cloned or copied onto itself)
+SAME=""
+if [ -d "$WORKER_APP" ] && [ "$(cd "$WORKER_APP" && pwd -P)" = "$(cd "$APP" && pwd -P)" ]; then SAME=1; fi
 if [ ! -d "$WORKER_ROOT/.git" ]; then
   mkdir -p "$(dirname "$WORKER_ROOT")"
   git clone --quiet --branch "$BRANCH" "$ORIGIN" "$WORKER_ROOT"
@@ -78,11 +81,16 @@ else
 fi
 git -C "$WORKER_ROOT" config user.name  "$(git -C "$SRC_ROOT" config user.name  || echo 'Hearth live worker')"
 git -C "$WORKER_ROOT" config user.email "$(git -C "$SRC_ROOT" config user.email || echo 'hearth-live@localhost')"
-install -m 600 "$APP/web/config.js" "$WORKER_APP/web/config.js"
+if [ -z "$SAME" ]; then
+  install -m 600 "$APP/web/config.js" "$WORKER_APP/web/config.js"
+else
+  chmod 600 "$WORKER_APP/web/config.js"
+  ok "installing from the worker checkout itself"
+fi
 ok "worker checkout $WORKER_ROOT at $(git -C "$WORKER_ROOT" rev-parse --short HEAD)"
 
 # Netlify: reuse this checkout's site link, or link by site name.
-if [ -f "$APP/.netlify/state.json" ]; then
+if [ -z "$SAME" ] && [ -f "$APP/.netlify/state.json" ]; then
   mkdir -p "$WORKER_APP/.netlify" && install -m 600 "$APP/.netlify/state.json" "$WORKER_APP/.netlify/state.json"
   ok "netlify site link copied"
 elif [ ! -f "$WORKER_APP/.netlify/state.json" ]; then

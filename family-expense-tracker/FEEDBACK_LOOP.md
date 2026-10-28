@@ -74,7 +74,9 @@ within seconds. A batch run (*"process Hearth feedback now"*) works the same way
      apply it: `python3 scripts/hearthctl.py sql supabase/migrations/00NN_name.sql`.
    - Changed edge function → `supabase functions deploy <name> --project-ref "$PROJECT_REF"`.
    - Web → `npx netlify-cli deploy --prod --dir=web`.
-   - Commit one feedback item per commit, mentioning its id, and push to the branch.
+   - Commit one feedback item per commit, mentioning its id, and push to the branch. If the
+     push is refused (no GitHub access on that machine), the deploy still stands — say so in
+     the report instead of retrying.
 6. **Reply and close:**
    ```bash
    python3 scripts/hearthctl.py feedback status <id> shipped --note "..."
@@ -98,6 +100,10 @@ within seconds. A batch run (*"process Hearth feedback now"*) works the same way
   switch to a costlier AI model, add third-party services, or touch anything outside
   `family-expense-tracker/`. Mark it `needs_info`, and flag it to the human.
 - Never print tokens or API keys. Never commit `web/config.js` or `~/.config/hearth/env`.
+- **The repository is public.** Keep household specifics — people's names, employers,
+  merchant names, amounts, account, chat or household ids — out of code, comments, file
+  names and commit messages; describe them generically ("a merchant prefix", "a workplace
+  canteen"). One-off data SQL goes in `supabase/data-fixes/`, which is git-ignored.
 - No destructive SQL on user data (`delete`, `drop`, `truncate`). Schema changes are
   additive.
 - Keep each change scoped to its feedback item; don't refactor unrelated code.
