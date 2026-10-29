@@ -93,6 +93,18 @@ class Settings:
         self.token = e.get("SUPABASE_ACCESS_TOKEN") or f.get("SUPABASE_ACCESS_TOKEN", "")
         self.ref = e.get("PROJECT_REF") or f.get("PROJECT_REF", "")
         self.extra_env = {k: v for k, v in f.items() if k in ("NETLIFY_AUTH_TOKEN", "NETLIFY_SITE_ID")}
+        # Optional: the worker's own Claude Code login (a separate CLAUDE_CONFIG_DIR), so it doesn't
+        # depend on — or load the settings, hooks and CLAUDE.md of — the owner's own login.
+        self.claude_config = os.path.expanduser(e.get("HEARTH_CLAUDE_CONFIG_DIR", "")).rstrip("/")
+
+
+def base_claude_env(s):
+    """Environment for claude: the worker's own HEARTH_* settings removed; the worker's own
+    Claude login if HEARTH_CLAUDE_CONFIG_DIR is set."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("HEARTH_")}
+    if s.claude_config:
+        env["CLAUDE_CONFIG_DIR"] = s.claude_config
+    return env
 
 
 def find_claude():
@@ -385,7 +397,7 @@ class Runner:
         return None
 
     def claude_env(self):
-        env = {k: v for k, v in os.environ.items() if not k.startswith("HEARTH_")}
+        env = base_claude_env(self.s)
         env.update(self.s.extra_env)
         env["HEARTH_SQL_GUARD"] = "1"
         env["PROJECT_REF"] = self.s.ref
@@ -581,11 +593,23 @@ def cmd_doctor(s, args):
     line((s.repo / "FEEDBACK_LOOP.md").exists(), f"worker checkout {s.repo}")
     line((s.repo / "web" / "config.js").exists(), "web/config.js present (deploys need it)")
     line(bool(s.claude) and os.access(s.claude, os.X_OK), f"claude CLI {s.claude or '(not found)'}")
+    if s.claude and os.access(s.claude, os.X_OK):
+        # `claude auth status` (newer CLIs) says whether this login works without a terminal.
+        auth = subprocess.run([s.claude, "auth", "status", "--json"], env=base_claude_env(s),
+                              capture_output=True, text=True, timeout=60)
+        try:
+            logged_in = json.loads(auth.stdout).get("loggedIn")
+        except ValueError:
+            logged_in = None
+        if logged_in is not None:
+            where = f"CLAUDE_CONFIG_DIR={s.claude_config} " if s.claude_config else ""
+            line(bool(logged_in), f"claude is logged in{' (' + s.claude_config + ')' if s.claude_config else ''}"
+                 + ("" if logged_in else f" — run once: {where}claude auth login"))
     if s.claude and args.live_claude:
         # Same mode and flags as a real run, so an outdated CLI shows up here, not on a request.
         r = subprocess.run([s.claude, "-p", "Reply with exactly: OK", "--max-turns", "2", "--output-format", "json",
                             "--permission-mode", "dontAsk", "--allowedTools", "Read",
-                            "--disallowedTools", "WebFetch", "WebSearch"],
+                            "--disallowedTools", "WebFetch", "WebSearch"], env=base_claude_env(s),
                            capture_output=True, text=True, timeout=180, cwd=s.repo if s.repo.exists() else None)
         res = Runner.parse_result(r.stdout)
         line(r.returncode == 0 and "OK" in (res.get("result") or ""),

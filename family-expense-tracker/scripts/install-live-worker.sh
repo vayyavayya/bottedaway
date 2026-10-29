@@ -10,6 +10,10 @@
 #   HEARTH_SITE_URL       live site, e.g. https://<site>.netlify.app (lets Claude verify deploys)
 #   HEARTH_NETLIFY_SITE   Netlify site name, if this checkout has no .netlify/state.json
 #   HEARTH_TELEGRAM       e.g. telegram:<chat id> — 22:00 digest and failure alerts via Hermes
+#   HEARTH_CLAUDE_CONFIG_DIR  the worker's own Claude Code login, separate from yours
+#                         (log it in once: CLAUDE_CONFIG_DIR=<dir> claude auth login)
+#   HEARTH_GH_CONFIG_DIR  a GitHub CLI config with a sign-in used only for the worker's git push
+#                         (GH_CONFIG_DIR=<dir> gh auth login); other tools' GitHub setup is untouched
 #
 #   scripts/install-live-worker.sh              install / update
 #   scripts/install-live-worker.sh --uninstall  stop and remove the launchd agents (keeps logs/state)
@@ -30,6 +34,8 @@ UID_=$(id -u)
 SITE_NAME="${HEARTH_NETLIFY_SITE:-}"
 TELEGRAM_TARGET="${HEARTH_TELEGRAM:-}"
 SITE_URL="${HEARTH_SITE_URL:-}"
+CLAUDE_CFG="${HEARTH_CLAUDE_CONFIG_DIR:-}"
+GH_CFG="${HEARTH_GH_CONFIG_DIR:-}"
 
 if [ "${1:-}" = "--uninstall" ]; then
   for l in com.ajit.hearth-live com.ajit.hearth-digest; do
@@ -43,7 +49,7 @@ fi
 ok()   { printf 'PASS %s\n' "$*"; }
 bad()  { printf 'FAIL %s\n' "$*"; exit 1; }
 PATHS="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin"
-export PATH="$PATHS:$PATH"
+export PATH="$PATH:$PATHS"   # caller first; the usual Mac locations as fallback
 
 # ---- prerequisites (secrets are checked for presence only, never printed)
 ENVF="$HOME/.config/hearth/env"
@@ -59,6 +65,19 @@ for c in "$HOME/.claude/local/claude" "$HOME/.local/bin/claude" /opt/homebrew/bi
   if [ -z "$CLAUDE" ] && [ -x "$c" ]; then CLAUDE="$c"; fi
 done
 if [ -n "$CLAUDE" ] && [ -x "$CLAUDE" ]; then ok "claude CLI: $CLAUDE"; else bad "claude CLI not found (set HEARTH_CLAUDE=/path/to/claude)"; fi
+# The worker runs without a terminal, so the login it uses must work headless.
+if [ -n "$CLAUDE_CFG" ]; then
+  AUTH="$(CLAUDE_CONFIG_DIR="$CLAUDE_CFG" "$CLAUDE" auth status --json 2>/dev/null || true)"
+else
+  AUTH="$("$CLAUDE" auth status --json 2>/dev/null || true)"
+fi
+if echo "$AUTH" | grep -Eq '"loggedIn": *true'; then
+  ok "claude is logged in${CLAUDE_CFG:+ (the worker login in $CLAUDE_CFG)}"
+elif echo "$AUTH" | grep -Eq '"loggedIn": *false'; then
+  bad "claude is not logged in${CLAUDE_CFG:+ for $CLAUDE_CFG} — run once: ${CLAUDE_CFG:+CLAUDE_CONFIG_DIR=$CLAUDE_CFG }claude auth login"
+else
+  echo "note: couldn't ask this claude CLI for its login status; the doctor run at the end checks it"
+fi
 NODE_DIR="$(dirname "$(command -v node || echo /opt/homebrew/bin/node)")"
 command -v npx >/dev/null && ok "node/npx: $NODE_DIR" || bad "node/npx not found"
 SUPA_DIR="$(dirname "$(command -v supabase || echo /opt/homebrew/bin/supabase)")"
@@ -88,6 +107,23 @@ else
   ok "installing from the worker checkout itself"
 fi
 ok "worker checkout $WORKER_ROOT at $(git -C "$WORKER_ROOT" rev-parse --short HEAD)"
+
+# GitHub: optionally push with a sign-in of the worker's own (HEARTH_GH_CONFIG_DIR).
+if [ -n "$GH_CFG" ]; then
+  GH_BIN="$(command -v gh || true)"
+  [ -n "$GH_BIN" ] || bad "HEARTH_GH_CONFIG_DIR is set but the gh CLI isn't installed"
+  git -C "$WORKER_ROOT" config --replace-all credential.https://github.com.helper ""
+  git -C "$WORKER_ROOT" config --add credential.https://github.com.helper "!GH_CONFIG_DIR='$GH_CFG' '$GH_BIN' auth git-credential"
+  if GH_CONFIG_DIR="$GH_CFG" "$GH_BIN" auth status >/dev/null 2>&1; then
+    if git -C "$WORKER_ROOT" push --dry-run --quiet >/dev/null 2>&1; then
+      ok "git push works with the worker's own GitHub sign-in (dry run)"
+    else
+      echo "note: GitHub sign-in found in $GH_CFG, but a dry-run push was refused — changes stay local until fixed"
+    fi
+  else
+    echo "note: no GitHub sign-in in $GH_CFG yet — changes are committed locally and not pushed"
+  fi
+fi
 
 # Netlify: reuse this checkout's site link, or link by site name.
 if [ -z "$SAME" ] && [ -f "$APP/.netlify/state.json" ]; then
@@ -126,6 +162,7 @@ plist() {  # label, program args (xml), extra keys (xml)
     <key>HEARTH_CLAUDE</key><string>$CLAUDE</string>
     <key>HEARTH_NOTIFY_CMD</key><string>$NOTIFY</string>
     <key>HEARTH_SITE_URL</key><string>$SITE_URL</string>
+    <key>HEARTH_CLAUDE_CONFIG_DIR</key><string>$CLAUDE_CFG</string>
   </dict>
   <key>StandardOutPath</key><string>$LOGS/hearth-live.log</string>
   <key>StandardErrorPath</key><string>$LOGS/hearth-live.log</string>
@@ -153,5 +190,6 @@ fi
 sleep 3
 launchctl print "gui/$UID_/com.ajit.hearth-live" | grep -q "state = running" && ok "worker process is running" \
   || bad "worker is not running — see $LOGS/hearth-live.log"
-HEARTH_REPO="$WORKER_APP" HEARTH_CLAUDE="$CLAUDE" HEARTH_NOTIFY_CMD="$NOTIFY" HEARTH_SITE_URL="$SITE_URL" PATH="$RUN_PATH" \
+HEARTH_REPO="$WORKER_APP" HEARTH_CLAUDE="$CLAUDE" HEARTH_NOTIFY_CMD="$NOTIFY" HEARTH_SITE_URL="$SITE_URL" \
+  HEARTH_CLAUDE_CONFIG_DIR="$CLAUDE_CFG" PATH="$RUN_PATH" \
   /usr/bin/python3 "$LIB/hearth-live.py" doctor --live-claude

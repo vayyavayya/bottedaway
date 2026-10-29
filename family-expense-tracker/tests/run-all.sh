@@ -11,6 +11,7 @@ run "Python syntax ($PY)" "$PY" -m py_compile scripts/hearth-live.py scripts/hea
 run "SQL guard" "$PY" tests/worker/test_sql_guard.py
 run "Database: migrations, overrides, heartbeat" tests/db/run.sh
 run "Live worker end to end" python3 tests/worker/test_hearth_live.py "$PY"
+run "Installer (stand-in macOS tools)" python3 tests/worker/test_installer.py
 run "Improve box in a browser" python3 tests/web/test_improve_box.py
 [ "$fail" = 0 ] && echo "ALL SUITES PASSED (see SKIP lines above for any that could not run here)" || echo "SOME SUITES FAILED"
 exit $fail

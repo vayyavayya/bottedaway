@@ -95,7 +95,7 @@ try:
                     HEARTH_RUN_TIMEOUT_S="20", HEARTH_NOTIFY_CMD=f"{sys.executable} {notify}",
                     HEARTH_MAX_PER_HOUR="100", HEARTH_MAX_PER_DAY="100",
                     FAKE_CLAUDE_RECORD=record)
-    for k in ("SUPABASE_ACCESS_TOKEN", "PROJECT_REF"):
+    for k in ("SUPABASE_ACCESS_TOKEN", "PROJECT_REF", "CLAUDE_CONFIG_DIR", "HEARTH_CLAUDE_CONFIG_DIR"):
         base_env.pop(k, None)
 
     def live(*args, timeout=90, **extra):
@@ -287,6 +287,21 @@ try:
     check(ok_doc, "doctor checks the database, web/config.js and the claude CLI" + ("" if ok_doc else f":\n{out}"))
     code, out, err = live("status")
     check(code == 0 and '"runs_last_hour"' in out, "status prints local state")
+
+    # 16. the worker's own Claude login (HEARTH_CLAUDE_CONFIG_DIR)
+    cfg = os.path.join(tmp, "claude-config")
+    code, out, err = live("doctor", HEARTH_CLAUDE_CONFIG_DIR=cfg)
+    check(f"PASS claude is logged in ({cfg})" in out, f"doctor checks the worker's own Claude login:\n{out}")
+    code, out, err = live("doctor", FAKE_CLAUDE_LOGGED_OUT="1")
+    check(code != 0 and "FAIL claude is logged in — run once: claude auth login" in out,
+          f"doctor fails, with the fix, when claude is logged out:\n{out}")
+    check(calls()[-1]["env"]["CLAUDE_CONFIG_DIR"] is None, "default runs use the normal Claude login")
+    e = add("[ship] Use the worker's own login")
+    code, out, err = live("once", HEARTH_CLAUDE_CONFIG_DIR=cfg)
+    c = calls()[-1]
+    check(out.endswith("shipped") and c["item"] == e and c["env"]["CLAUDE_CONFIG_DIR"] == cfg
+          and c["env"]["HEARTH_CLAUDE_CONFIG_DIR"] is None,
+          f"run uses CLAUDE_CONFIG_DIR={cfg} and doesn't leak the worker setting: {out} {c['env']}")
 finally:
     if api:
         api.stop()

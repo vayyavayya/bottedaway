@@ -10,6 +10,10 @@ import sys
 import time
 
 argv = sys.argv[1:]
+if argv[:2] == ["auth", "status"]:
+    print(json.dumps({"loggedIn": os.environ.get("FAKE_CLAUDE_LOGGED_OUT") != "1", "authMethod": "claude.ai",
+                      "configDirectory": os.environ.get("CLAUDE_CONFIG_DIR", "~/.claude")}))
+    sys.exit(0)
 record = os.environ.get("FAKE_CLAUDE_RECORD")
 prompt = argv[argv.index("-p") + 1] if "-p" in argv else ""
 item = re.search(r"id ([0-9a-f-]{36})", prompt)
@@ -19,7 +23,8 @@ if record:
         f.write(json.dumps({"argv": argv, "cwd": os.getcwd(), "item": item_id,
                             "env": {k: os.environ.get(k) for k in ("HEARTH_SQL_GUARD", "PROJECT_REF",
                                                                     "SUPABASE_ACCESS_TOKEN", "HEARTH_POLL_S",
-                                                                    "HEARTH_REPO")}}) + "\n")
+                                                                    "HEARTH_REPO", "CLAUDE_CONFIG_DIR",
+                                                                    "HEARTH_CLAUDE_CONFIG_DIR")}}) + "\n")
 
 
 def ctl(*args):

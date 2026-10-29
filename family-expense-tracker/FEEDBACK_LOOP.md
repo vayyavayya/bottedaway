@@ -26,6 +26,11 @@ within seconds. A batch run (*"process Hearth feedback now"*) works the same way
 - Failures retry twice (2 and 10 minutes later), then the item goes back to the sender as
   `needs_info` and the owner gets a notification. A Claude usage limit pauses the worker until
   the reset time; the waiting items say so. At most 8 runs an hour / 40 a day.
+- The worker runs without a terminal, so its Claude Code login must work headless. To give it
+  a login of its own (no dependence on your settings, hooks or CLAUDE.md), install with
+  `HEARTH_CLAUDE_CONFIG_DIR=<dir>` after `CLAUDE_CONFIG_DIR=<dir> claude auth login`. Likewise
+  `HEARTH_GH_CONFIG_DIR=<dir>` (after `GH_CONFIG_DIR=<dir> gh auth login`) makes only the worker's
+  checkout push with that GitHub sign-in.
 - `python3 ~/.local/lib/hearth-live/hearth-live.py doctor --live-claude` checks everything;
   `… status` shows pauses and attempts; `scripts/install-live-worker.sh --uninstall` stops it.
 - A batch run should skip items that are `in_progress` and were updated in the last 30
