@@ -17,6 +17,8 @@ Deno.serve(async (req) => {
     if (!anthropicKey) return json({ error: 'ANTHROPIC_API_KEY not configured' }, 500);
 
     const { question, history } = await req.json().catch(() => ({}));
+    const logClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    await logClient.from('ask_log').insert({ stage: 'received', detail: `len=${String(question ?? '').length}` }).then(() => {}, () => {});
     if (!question || typeof question !== 'string') return json({ error: 'question is required' }, 400);
 
     // Caller identity + household (RLS-scoped client).
@@ -149,6 +151,7 @@ Deno.serve(async (req) => {
       messages.push({ role: 'user', content: results });
     }
     if (!answer) answer = lastText || 'Sorry — I could not finish answering that one. Try rephrasing?';
+    await logClient.from('ask_log').insert({ stage: 'answered', detail: `chars=${answer.length}` }).then(() => {}, () => {});
     return json({ answer });
   } catch (e) {
     return json({ error: 'unexpected error', detail: String(e).slice(0, 200) }, 500);
