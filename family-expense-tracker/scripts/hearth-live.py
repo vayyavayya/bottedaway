@@ -24,7 +24,7 @@ Settings come from the environment (the launchd plist sets them) and ~/.config/h
     HEARTH_MAX_PER_HOUR   8         runs; protects the Claude plan from runaway loops
     HEARTH_MAX_PER_DAY    40
     HEARTH_MAX_ATTEMPTS   3         per item, then it is handed back with an explanation
-    HEARTH_NOTIFY_CMD     e.g. "hermes send --to telegram:<chat id> --quiet" (message appended)
+    HEARTH_NOTIFY_CMD     e.g. "~/HQ/scripts/hq-notify hearth" — HQ phone push (message appended)
     HEARTH_SITE_URL       the live site (lets Claude verify a deploy with curl)
     HEARTH_OWNER_NAME     who gets told about problems (default: the household owner's name)
     HEARTH_STATE_DIR      ~/.local/state/hearth-live

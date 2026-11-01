@@ -3,13 +3,13 @@
 #
 # Sets up a separate checkout for the worker (so it never touches your own working copy),
 # installs scripts/hearth-live.py as a launchd agent that starts at login and stays up, and
-# (with HEARTH_TELEGRAM set and Hermes installed) a 22:00 digest. Idempotent: run it again
+# (when HQ's hq-notify exists or HEARTH_NOTIFY_CMD is set) a 22:00 digest to Ajit's phone via HQ push. Idempotent: run it again
 # after pulling to update.
 #
 # Optional environment:
 #   HEARTH_SITE_URL       live site, e.g. https://<site>.netlify.app (lets Claude verify deploys)
 #   HEARTH_NETLIFY_SITE   Netlify site name, if this checkout has no .netlify/state.json
-#   HEARTH_TELEGRAM       e.g. telegram:<chat id> — 22:00 digest and failure alerts via Hermes
+#   HEARTH_NOTIFY_CMD     notifier command (message appended); default ~/HQ/scripts/hq-notify hearth = HQ phone push (Telegram is off since 1 Nov 2026)
 #   HEARTH_CLAUDE_CONFIG_DIR  the worker's own Claude Code login, separate from yours
 #                         (log it in once: CLAUDE_CONFIG_DIR=<dir> claude auth login)
 #   HEARTH_GH_CONFIG_DIR  a GitHub CLI config with a sign-in used only for the worker's git push
@@ -32,7 +32,7 @@ LA="$HOME/Library/LaunchAgents"
 LOGS="$HOME/Library/Logs"
 UID_=$(id -u)
 SITE_NAME="${HEARTH_NETLIFY_SITE:-}"
-TELEGRAM_TARGET="${HEARTH_TELEGRAM:-}"
+NOTIFY_CMD="${HEARTH_NOTIFY_CMD:-}"
 SITE_URL="${HEARTH_SITE_URL:-}"
 CLAUDE_CFG="${HEARTH_CLAUDE_CONFIG_DIR:-}"
 GH_CFG="${HEARTH_GH_CONFIG_DIR:-}"
@@ -143,9 +143,8 @@ ok "netlify CLI logged in"
 # ---- install the worker
 mkdir -p "$LIB" "$LA" "$LOGS"
 install -m 755 "$APP/scripts/hearth-live.py" "$LIB/hearth-live.py"
-NOTIFY=""
-HERMES="$(command -v hermes || ls "$HOME/.local/bin/hermes" 2>/dev/null || true)"
-if [ -n "$HERMES" ] && [ -n "$TELEGRAM_TARGET" ]; then NOTIFY="$HERMES send --to $TELEGRAM_TARGET --quiet"; fi
+NOTIFY="$NOTIFY_CMD"
+if [ -z "$NOTIFY" ] && [ -x "$HOME/HQ/scripts/hq-notify" ]; then NOTIFY="$HOME/HQ/scripts/hq-notify hearth"; fi   # HQ → phone push
 RUN_PATH="$(dirname "$CLAUDE"):$NODE_DIR:$SUPA_DIR:$GIT_DIR_:$PATHS"
 
 plist() {  # label, program args (xml), extra keys (xml)
@@ -181,9 +180,9 @@ if [ -n "$NOTIFY" ]; then
   plist com.ajit.hearth-digest \
     "<string>/usr/bin/python3</string><string>$LIB/hearth-live.py</string><string>digest</string><string>--send</string>" \
     "<key>StartCalendarInterval</key><dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>0</integer></dict>"
-  ok "22:00 digest to $TELEGRAM_TARGET via Hermes"
+  ok "22:00 digest via: $NOTIFY"
 else
-  echo "note: HEARTH_TELEGRAM not set or no hermes CLI — the 22:00 digest is not installed"
+  echo "note: no notifier (no ~/HQ/scripts/hq-notify and HEARTH_NOTIFY_CMD unset) — the 22:00 digest is not installed"
 fi
 
 # ---- prove it
