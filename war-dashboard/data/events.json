@@ -318,6 +318,66 @@
       "type": "escalation",
       "title": "Trump: military action resumes after New Year without a deal",
       "note": "Tells Fox News the US will resume military action if there is no deal after the New Year and that blockade-runners will be 'at the bottom of the sea'. (Fox News via Gulf News and Euronews, 22 Nov)"
+    },
+    {
+      "date": "2026-11-22",
+      "type": "escalation",
+      "title": "Three tankers and a bulk carrier hit in one day",
+      "note": "Three eastbound tankers struck by projectiles within ~17 minutes in the strait (all continued) and a bulk carrier set on fire at Dibba anchorage, 23 nm NE of Khor Fakkan; UKMTO's weekly overview counts 10 incidents in the week to 25 Nov. (UKMTO via gCaptain, 24 Nov; Middle East Eye, 28 Nov)"
+    },
+    {
+      "date": "2026-11-23",
+      "type": "neutral",
+      "title": "US sanctions Iran's shadow banking; Qatar PM back at White House",
+      "note": "Treasury targets over two dozen exchange houses and front companies; rial slides to 2.82m per dollar. Vance and Rubio meet Qatar's PM on the stalled mediation. (JINSA Iran War Update, 25 Nov)"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "escalation",
+      "title": "Ghalibaf: no talks until Iran's seven conditions are met",
+      "note": "Iran's lead negotiator repeats the demands, including lifting the blockade and releasing frozen assets. Same day CENTCOM says a record 108m barrels of Gulf crude moved through Hormuz under US protection the previous week. (Iranian state media and CENTCOM via JINSA, 25 Nov)"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "escalation",
+      "title": "Houthis hit Riyadh financial-district tower again",
+      "note": "Second strike in a week, 11 injured; Saudi Arabia says it has intercepted 204 Houthi aerial attacks since 24 Sep. Coalition strikes Hodeidah port on 25 Nov and the Houthis threaten Jeddah. (Saudi embassy and coalition statements via JINSA, 25 Nov)"
+    },
+    {
+      "date": "2026-11-26",
+      "type": "escalation",
+      "title": "Iranian drones hit Kuwait; two Italian contractors killed",
+      "note": "Kuwait's military says debris from an Iranian drone attack on a 'vital site' injured four; Reuters' source says two Rheinmetall technicians were killed. Tehran denies it. (Kuwaiti armed forces; Reuters via JINSA, 30 Nov)"
+    },
+    {
+      "date": "2026-11-26",
+      "type": "escalation",
+      "title": "US disables blockade-runner Pacific Archer",
+      "note": "CENTCOM aircraft disable the Palau-flagged bulk carrier after it left Bandar Abbas; CENTCOM tallies 158 vessels redirected and six disabled since 14 Jul. (CENTCOM via JINSA, 30 Nov)"
+    },
+    {
+      "date": "2026-11-28",
+      "type": "escalation",
+      "title": "Tug and tanker hit off Dibba and Limah",
+      "note": "UKMTO reports a tug struck 10 nm NE of Dibba and an outbound tanker hit 13 nm NE of Limah on 28 Nov, plus a late-reported tanker hit 6 nm north of Khasab on 27 Nov. (UKMTO via JINSA, 30 Nov)"
+    },
+    {
+      "date": "2026-11-29",
+      "type": "escalation",
+      "title": "CENTCOM destroys IRGC mine-laying drone boat",
+      "note": "Unmanned surface vessel destroyed before laying mines; CENTCOM says main routes remain clear. Iran's army says ground forces are on the Hormuz islands 'awaiting the order' to break the blockade. (CENTCOM; Iranian army via JINSA, 30 Nov)"
+    },
+    {
+      "date": "2026-11-29",
+      "type": "escalation",
+      "title": "Saudi-led coalition hits 24 Houthi targets incl. Ras Isa",
+      "note": "Strikes on Ras Isa port and launch sites after Houthi missiles and drones at Jazan, Riyadh and the Eastern Province. (Saudi-led coalition via JINSA, 30 Nov; CNBC, 29 Nov)"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "neutral",
+      "title": "Trump: Israel must form a government before striking Iran",
+      "note": "Tells Axios strikes should wait for Israel's new government; Rezaei threatens US data centres across the region if strikes resume. (Axios and CNN via JINSA, 30 Nov)"
     }
   ]
 }

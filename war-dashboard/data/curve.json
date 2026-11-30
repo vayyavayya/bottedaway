@@ -1,34 +1,34 @@
 {
   "_README": "Brent term structure snapshot, taken Monday when markets reopen. Backwardation (M1 > deferred) = physical tightness. Backwardation EASING (spread shrinking toward 0 / flipping to contango) = tightness relaxing before any headline says so. Update 'curve' each Monday with front-month settlement out to M6, and append the M1-M3 spread to 'spread_history'. Source used: NYMEX Brent Last Day Financial (BZ) contract closes via Yahoo Finance (tickers BZF27.NYM … BZM27.NYM), which track ICE Brent settlements; cross-check with ICE / Barchart. Seed history replaced 2026-11-08. Earlier Mondays could not be reconstructed: the Dec-26 contract that was M1 until 30 Oct has expired and its history is no longer served.",
   "provenance": "sourced",
-  "as_of": "2026-11-23",
+  "as_of": "2026-11-30",
   "contracts": [
-    "Jan-27 (F27)",
     "Feb-27 (G27)",
     "Mar-27 (H27)",
     "Apr-27 (J27)",
+    "May-27 (K27)",
     "Jun-27 (M27)"
   ],
   "curve": [
     {
       "month": "M1",
-      "price": 89.49
+      "price": 90.68
     },
     {
       "month": "M2",
-      "price": 86.84
+      "price": 88.11
     },
     {
       "month": "M3",
-      "price": 84.29
+      "price": 86.21
     },
     {
       "month": "M4",
-      "price": 83.43
+      "price": 84.36
     },
     {
-      "month": "M6",
-      "price": 80.0
+      "month": "M5",
+      "price": 83.13
     }
   ],
   "spread_history": [
@@ -51,6 +51,11 @@
       "period": "2026-11-23",
       "m1_m3": 5.2,
       "source": "BZF27 89.49 − BZH27 84.29, Monday 23 Nov close (Yahoo Finance)"
+    },
+    {
+      "period": "2026-11-30",
+      "m1_m3": 4.47,
+      "source": "BZG27 90.68 − BZJ27 86.21, Monday 30 Nov close (Yahoo Finance, last trades ~21:45 UTC). Roll: Jan-27 (F27) expires today (95.82 on 1k lots), so M1 moves to Feb-27; like-for-like G27−J27 was 3.93 on 23 Nov"
     }
   ],
   "context": [
@@ -65,5 +70,5 @@
       "note": "Fri 6 Nov (not a Monday): F27 98.32 − H27 93.30"
     }
   ],
-  "curve_note": "23 Nov: May-27 (BZK27, M5) did not trade on Monday on Yahoo/NYMEX and no free settlement was reachable, so M5 is omitted rather than estimated; M6 (BZM27) 80.00 is a thin last trade."
+  "curve_note": "30 Nov: Jan-27 (BZF27) is on its expiry day (last business day of November), so M1 rolls to Feb-27 (G27), as on 30 Oct. Jul-27 (BZN27, M6) has not traded on Yahoo/NYMEX since 24 Nov and no free settlement was reachable, so M6 is omitted rather than estimated."
 }
