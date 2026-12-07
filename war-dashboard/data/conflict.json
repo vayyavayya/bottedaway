@@ -1,8 +1,8 @@
 {
   "_README": "The four conflict metrics. There is NO free real-time API for these — they are OSINT-fed. Refresh each period from the sources listed in each block. Append a new {period,value,source,note} object per metric per week; do not rewrite old points. The illustrative seed rows were replaced with sourced values on 2026-11-08; history starts where a consistent weekly source exists (late Sep 2026). A metric with no sourced value for a week gets no row for that week.",
   "provenance": "sourced",
-  "sourced_at": "2026-11-30",
-  "cadence_note": "period = Monday of the ISO week that holds most of the source's 7-day window. UKMTO weekly overviews (published Fridays) cover Thu–Wed, so e.g. the overview for the week ending 6 Nov (window 29 Oct–4 Nov) is filed under 2026-10-26. JINSA launch counts are Monday→Monday differences of its cumulative tally, filed under the starting Monday. Latest complete week as of 2026-11-30: week of 2026-11-16 for UKMTO metrics; launches stop at week of 2026-11-09 because JINSA's 23 Nov update carried no cumulative tally (16 Nov 648 → 20 Nov 677 → 25 Nov 688, implied → 30 Nov 692).",
+  "sourced_at": "2026-12-07",
+  "cadence_note": "period = Monday of the ISO week that holds most of the source's 7-day window. UKMTO weekly overviews (published Fridays) cover Thu–Wed, so e.g. the overview for the week ending 6 Nov (window 29 Oct–4 Nov) is filed under 2026-10-26. JINSA launch counts are Monday→Monday differences of its cumulative tally, filed under the starting Monday. Latest complete week as of 2026-12-07: week of 2026-11-16 for UKMTO metrics (the 4 Dec overview, window to 2 Dec, could not be fetched or found relayed with its attack and transit counts); launches stop at week of 2026-11-09 because JINSA's 23 Nov update carried no cumulative tally and its 7 Dec update could not be fetched (16 Nov 648 → 30 Nov 692 → 2 Dec 709 → 4 Dec 718).",
   "launches": {
     "label": "Iranian launches",
     "unit": "/week",
