@@ -432,6 +432,72 @@
       "type": "escalation",
       "title": "US disables tanker Fogas in Gulf of Oman",
       "note": "Angola-flagged M/T Fogas hit with precision munitions after ignoring directions, no injuries; CENTCOM counts 166 vessels redirected and seven disabled since July. Same day a Houthi drone hits Riyadh's Faisaliah Tower. (CENTCOM via CBS News; Saudi Civil Defense via AP)"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "escalation",
+      "title": "LNG carrier Umm Salal hit leaving Hormuz",
+      "note": "Outbound LNG tanker struck by an unidentified projectile 9 nm NE of Khasab, fire on board; a second tanker hit in the strait the same day without damage. Qatar condemns the attack on the QGTC-owned ship on 8 Dec. (UKMTO and Qatar MFA via JINSA Iran War Update, 9 Dec)"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "escalation",
+      "title": "Houthi missile hits Riyadh's Kingdom Tower",
+      "note": "Projectile strikes the tower in central Riyadh, injuring 13; Saudi defences intercept further drones and missiles. (ISW/CTP Iran Update, 9 Dec; JINSA, 9 Dec)"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "neutral",
+      "title": "Bessent: Iran's arsenal 'substantially depleted'",
+      "note": "Treasury Secretary says 85–90% of Iran's missile and drone factories are destroyed or encumbered and that Iran will lose all oil income by end-December; Senate Democrats say they are close to a deal with the White House to bar funding for offensive operations, including the blockade. (JINSA Iran War Update, 9 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "deescalation",
+      "title": "House passes Iran war-powers resolution 213–208",
+      "note": "Resolution to end US involvement without congressional authorisation passes with four Republican votes; it goes to the Senate, which rejected a similar measure in November. (JINSA Iran War Update, 11 Dec; Yahoo Finance, 11 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "neutral",
+      "title": "Eisenkot replaces Netanyahu as Israeli PM",
+      "note": "Knesset backs Gadi Eisenkot's minority government. Brent falls 6% to $84.77 on 11 Dec, its lowest settlement since August, on the House vote and the change in Israel. (The Nation, 11 Dec; JINSA, 11 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "neutral",
+      "title": "IMF: Iran's seaborne oil exports 'at zero'",
+      "note": "IMF says Iranian exports have effectively stopped under the US blockade; Iran's Hormuz authority says ships calling at Israeli ports from 1 Jan will be barred from the strait for 24 months. (JINSA Iran War Update, 11 Dec; ISW/CTP, 11 Dec)"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "escalation",
+      "title": "Tanker hit NE of Khasab; CENTCOM at 170 redirected",
+      "note": "Outbound tanker struck on its port side 15 nm NE of Khasab (time-delayed UKMTO report); CENTCOM says the blockade has redirected 170 commercial vessels. (UKMTO and CENTCOM via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "neutral",
+      "title": "Trump: would veto NDAA curbs, 'may go offensive'",
+      "note": "Says he would 'have to' veto the NDAA if it limits Iran war funding 'because we may go offensive and just finish it all up'; Saudi defence minister presses him to de-escalate with Tehran. (JINSA Iran War Update, 14 Dec, citing reporters and Axios)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "escalation",
+      "title": "IRGC drones at Ali Al Salem, Kuwait",
+      "note": "Kuwait intercepts drones after the IRGC claims it hit a US drone-control centre at Ali Al Salem Air Base, the first reported Iranian attack on Kuwait since November, in retaliation for a reported US strike on Hengam Island on 13 Dec; GCC and UAE condemn. (Kuwaiti military via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "escalation",
+      "title": "Tanker set ablaze NE of Limah; two crew missing",
+      "note": "Outbound tanker hit by an unidentified projectile 11 nm NE of Limah, Oman, fire on board; Reuters says two Indian crew are missing. CENTCOM rejects IRGC claims that five ships hit mines on 13 Dec. (UKMTO; Reuters and CENTCOM via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "neutral",
+      "title": "Gulf export recovery stalls as attacks spread",
+      "note": "Kpler data cited by Reuters: crude flows through Hormuz fall from 11.8m b/d in November to about 10.5m b/d in December (pre-war 13.5m); Gulf of Oman ship-to-ship transfers down ~2m b/d from an early-December peak of 6m after attacks on at least four tankers there. (Reuters via JINSA Iran War Update, 14 Dec)"
     }
   ]
 }

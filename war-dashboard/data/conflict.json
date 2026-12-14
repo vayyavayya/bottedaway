@@ -1,8 +1,8 @@
 {
   "_README": "The four conflict metrics. There is NO free real-time API for these — they are OSINT-fed. Refresh each period from the sources listed in each block. Append a new {period,value,source,note} object per metric per week; do not rewrite old points. The illustrative seed rows were replaced with sourced values on 2026-11-08; history starts where a consistent weekly source exists (late Sep 2026). A metric with no sourced value for a week gets no row for that week.",
   "provenance": "sourced",
-  "sourced_at": "2026-12-07",
-  "cadence_note": "period = Monday of the ISO week that holds most of the source's 7-day window. UKMTO weekly overviews (published Fridays) cover Thu–Wed, so e.g. the overview for the week ending 6 Nov (window 29 Oct–4 Nov) is filed under 2026-10-26. JINSA launch counts are Monday→Monday differences of its cumulative tally, filed under the starting Monday. Latest complete week as of 2026-12-07: week of 2026-11-16 for UKMTO metrics (the 4 Dec overview, window to 2 Dec, could not be fetched or found relayed with its attack and transit counts); launches stop at week of 2026-11-09 because JINSA's 23 Nov update carried no cumulative tally and its 7 Dec update could not be fetched (16 Nov 648 → 30 Nov 692 → 2 Dec 709 → 4 Dec 718).",
+  "sourced_at": "2026-12-14",
+  "cadence_note": "period = Monday of the ISO week that holds most of the source's 7-day window. UKMTO weekly overviews (published Fridays) cover Thu–Wed, so e.g. the overview for the week ending 6 Nov (window 29 Oct–4 Nov) is filed under 2026-10-26. JINSA launch counts are Monday→Monday differences of its cumulative tally, filed under the starting Monday. Latest complete week as of 2026-12-14: week of 2026-11-30 for UKMTO metrics (11 Dec overview, window to 9 Dec); week of 2026-12-07 for launches. Launches have no row for the weeks of 2026-11-16 and 2026-11-23 because JINSA's 23 Nov update carried no cumulative tally (16 Nov 648 → 30 Nov 692). METHOD BREAK in transits from the 4 Dec overview (week of 2026-11-23): UKMTO now reports only transits it can corroborate (AIS-derived plus US NCAGS-facilitated transits it can match), calls them a minimum and says they are not directly comparable with earlier reports, and puts traffic ~80% below pre-conflict (was ~65%). The drop from 48.4/day to 25.4/day is largely this change, not a collapse in traffic.",
   "launches": {
     "label": "Iranian launches",
     "unit": "/week",
@@ -55,6 +55,18 @@
         "value": 28,
         "source": "JINSA 9 Nov (620) → 16 Nov (648)",
         "note": "derived from cumulative; JINSA's dated increments for 10–16 Nov sum to only 17 (2+2+13), so the 16 Nov cumulative carries an unexplained upward revision of ~11"
+      },
+      {
+        "period": "2026-11-30",
+        "value": 42,
+        "source": "JINSA 30 Nov (692) → 7 Dec (734, as of 9:45 am ET)",
+        "note": "derived from cumulative; intermediate tallies 2 Dec 709, 4 Dec 718; 7 Dec update gives 14 on 5–7 Dec"
+      },
+      {
+        "period": "2026-12-07",
+        "value": 28,
+        "source": "JINSA 7 Dec (734) → 14 Dec (762, as of 10:30 am ET)",
+        "note": "derived from cumulative; dated increments 10 (8–9 Dec) + 3 (10–11 Dec) + 10 (13–14 Dec) = 23, with 9 Dec 746 and 11 Dec 749, so ~5 come from 12 Dec or small upward revisions"
       }
     ]
   },
@@ -112,6 +124,18 @@
         "value": 10,
         "source": "UKMTO weekly overview w/e 27 Nov (window to 25 Nov), via Middle East Eye, 28 Nov: 10 incidents, 7 in the Strait of Hormuz, incl. three eastbound tankers hit by projectiles within ~17 minutes on 22 Nov (all continued)",
         "note": "relays give UKMTO's incident count, not an attacks-only breakdown; UKMTO warnings in the window (via JINSA 25 and 30 Nov) suggest one of the 10 is the 22 Nov Chabahar incident 'involving military forces', so attacks-only is likely 9"
+      },
+      {
+        "period": "2026-11-23",
+        "value": 4,
+        "source": "UKMTO VRA weekly overview w/e 4 Dec (window to 2 Dec), UKMTO PDF: '5 incidents reported this week: 2 in the Strait of Hormuz, 3 in the Gulf of Oman & none in the Arabian Gulf'; 3 continued, 1 required assistance, 1 unknown, none sunk",
+        "note": "4 of the 5 are typed ATTACK in UKMTO's warnings table, 1 ADVISORY; the Gulf of Aden hijack of MARSA VIRGO is outside the area. Table area split (3 Hormuz / 2 Gulf of Oman) differs from the comment"
+      },
+      {
+        "period": "2026-11-30",
+        "value": 8,
+        "source": "UKMTO VRA weekly overview w/e 11 Dec (window to 9 Dec), via Iran International and Gulf News, 11 Dec: 8 incidents, 2 Strait of Hormuz, 6 Gulf of Oman, none Arabian Gulf; 2 continued, 2 required assistance, 4 unknown, none sunk",
+        "note": "relays give incidents, not an attacks-only breakdown; the window holds the anchored-tanker attacks off Fujairah/Dibba/Khor Fakkan (4–6 Dec) and two Hormuz hits on 7 Dec incl. LNG carrier Umm Salal, so all 8 are likely attacks"
       }
     ]
   },
@@ -172,6 +196,18 @@
         "period": "2026-11-16",
         "value": 48.4,
         "source": "UKMTO w/e 27 Nov (window to 25 Nov), via Middle East Eye: 166 out + 173 in = 339; AIS-observed count not given in relays; ~70% energy carriers, more traffic on the southern route; ~65% below pre-war"
+      },
+      {
+        "period": "2026-11-23",
+        "value": 25.4,
+        "source": "UKMTO w/e 4 Dec (window to 2 Dec), UKMTO PDF: 'UKMTO corroborated 178 transits in the last 7 days (95 outbound, 83 inbound)'; US NCAGS reported 189 facilitated transits, 94% matched to AIS or vessel reporting; AIS-only count not split out; ~80% below pre-conflict",
+        "note": "METHOD BREAK: corroborated-only count, a minimum; not comparable with rows before this one"
+      },
+      {
+        "period": "2026-11-30",
+        "value": 23.0,
+        "source": "UKMTO w/e 11 Dec (window to 9 Dec), via Iran International and Gulf News: 161 corroborated transits (70 outbound, 91 inbound), 110 of them tankers; US NCAGS reported 189 facilitated transits, 94% matched; AIS-only count not given; ~80% below pre-conflict",
+        "note": "same corroborated-only method as the 4 Dec overview, so comparable with 2026-11-23"
       }
     ]
   },

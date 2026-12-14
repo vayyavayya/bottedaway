@@ -1,7 +1,7 @@
 {
   "_README": "Brent term structure snapshot, taken Monday when markets reopen. Backwardation (M1 > deferred) = physical tightness. Backwardation EASING (spread shrinking toward 0 / flipping to contango) = tightness relaxing before any headline says so. Update 'curve' each Monday with front-month settlement out to M6, and append the M1-M3 spread to 'spread_history'. Source used: NYMEX Brent Last Day Financial (BZ) contract closes via Yahoo Finance (tickers BZF27.NYM … BZM27.NYM), which track ICE Brent settlements; cross-check with ICE / Barchart. Seed history replaced 2026-11-08. Earlier Mondays could not be reconstructed: the Dec-26 contract that was M1 until 30 Oct has expired and its history is no longer served.",
   "provenance": "sourced",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-14",
   "contracts": [
     "Feb-27 (G27)",
     "Mar-27 (H27)",
@@ -10,15 +10,15 @@
   "curve": [
     {
       "month": "M1",
-      "price": 89.51
+      "price": 84.59
     },
     {
       "month": "M2",
-      "price": 87.29
+      "price": 83.12
     },
     {
       "month": "M3",
-      "price": 85.52
+      "price": 82.01
     }
   ],
   "spread_history": [
@@ -51,6 +51,11 @@
       "period": "2026-12-07",
       "m1_m3": 3.99,
       "source": "BZG27 89.51 − BZJ27 85.52, Monday 7 Dec close (Yahoo Finance, last trades ~20:40–21:45 UTC); BZH27 87.29"
+    },
+    {
+      "period": "2026-12-14",
+      "m1_m3": 2.58,
+      "source": "BZG27 84.59 − BZJ27 82.01, Monday 14 Dec close (Yahoo Finance, last trades ~21:15–21:45 UTC); BZH27 83.12"
     }
   ],
   "context": [
@@ -65,5 +70,5 @@
       "note": "Fri 6 Nov (not a Monday): F27 98.32 − H27 93.30"
     }
   ],
-  "curve_note": "7 Dec: M1 is Feb-27 (G27), which expires 31 Dec. May-27 (BZK27, M4) did not trade on Yahoo/NYMEX on 7 Dec (last trade 84.73 on 4 Dec), so the curve stops at M3 rather than leave a gap or mix dates; the same Monday's M5 Jun-27 (BZM27) closed 82.87 and M6 Jul-27 (BZN27) 81.90."
+  "curve_note": "14 Dec: M1 is Feb-27 (G27), which expires 31 Dec. May-27 (BZK27, M4) and Jul-27 (BZN27, M6) did not trade on Yahoo/NYMEX on 14 Dec (last closes 80.39 and 78.39 on 11 Dec), so the curve stops at M3 rather than leave gaps or mix dates; the same Monday's M5 Jun-27 (BZM27) closed 79.83. Brent fell 6% on Fri 11 Dec (Jan ICE settle 84.77, lowest since August) after the House war-powers vote and Eisenkot replacing Netanyahu."
 }

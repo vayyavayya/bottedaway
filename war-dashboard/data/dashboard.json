@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T22:05:19Z",
+  "generated_at": "2026-12-14T21:59:46Z",
   "offline": false,
   "provenance": "sourced",
   "arc": {
@@ -14,7 +14,7 @@
         "source": "Wikipedia: 2026 Iran war; Al Jazeera, 8 Apr",
         "stats": {
           "days": 39,
-          "brent_avg": 106.9,
+          "brent_avg": 107.9,
           "brent_peak": 118.3,
           "events": {
             "escalation": 1,
@@ -91,17 +91,17 @@
         "blurb": "Near-daily IRGC attacks on merchant ships since 29 Sep; October the worst month of the war; limpet mines and US strikes on Qeshm; mid-Nov Iran resumes fire at US bases in Bahrain and Kuwait.",
         "source": "ISW/CTP, 5 Oct; Reuters via Gulf Times, 24 Oct; UKMTO; JINSA, 18 Nov",
         "stats": {
-          "days": 70,
-          "brent_avg": 101.0,
+          "days": 77,
+          "brent_avg": 99.8,
           "brent_peak": 117.6,
-          "interference_avg": 7.7,
-          "interference_weeks": 7,
-          "transits_avg": 41.0,
-          "transits_weeks": 7,
+          "interference_avg": 7.3,
+          "interference_weeks": 9,
+          "transits_avg": 37.2,
+          "transits_weeks": 9,
           "events": {
-            "escalation": 41,
-            "deescalation": 3,
-            "neutral": 8
+            "escalation": 46,
+            "deescalation": 4,
+            "neutral": 13
           }
         },
         "status": "current"
@@ -127,7 +127,7 @@
         "status": "future"
       }
     ],
-    "as_of": "2026-12-07"
+    "as_of": "2026-12-14"
   },
   "events": [
     {
@@ -501,6 +501,72 @@
       "type": "escalation",
       "title": "US disables tanker Fogas in Gulf of Oman",
       "note": "Angola-flagged M/T Fogas hit with precision munitions after ignoring directions, no injuries; CENTCOM counts 166 vessels redirected and seven disabled since July. Same day a Houthi drone hits Riyadh's Faisaliah Tower. (CENTCOM via CBS News; Saudi Civil Defense via AP)"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "escalation",
+      "title": "LNG carrier Umm Salal hit leaving Hormuz",
+      "note": "Outbound LNG tanker struck by an unidentified projectile 9 nm NE of Khasab, fire on board; a second tanker hit in the strait the same day without damage. Qatar condemns the attack on the QGTC-owned ship on 8 Dec. (UKMTO and Qatar MFA via JINSA Iran War Update, 9 Dec)"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "escalation",
+      "title": "Houthi missile hits Riyadh's Kingdom Tower",
+      "note": "Projectile strikes the tower in central Riyadh, injuring 13; Saudi defences intercept further drones and missiles. (ISW/CTP Iran Update, 9 Dec; JINSA, 9 Dec)"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "neutral",
+      "title": "Bessent: Iran's arsenal 'substantially depleted'",
+      "note": "Treasury Secretary says 85\u201390% of Iran's missile and drone factories are destroyed or encumbered and that Iran will lose all oil income by end-December; Senate Democrats say they are close to a deal with the White House to bar funding for offensive operations, including the blockade. (JINSA Iran War Update, 9 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "deescalation",
+      "title": "House passes Iran war-powers resolution 213\u2013208",
+      "note": "Resolution to end US involvement without congressional authorisation passes with four Republican votes; it goes to the Senate, which rejected a similar measure in November. (JINSA Iran War Update, 11 Dec; Yahoo Finance, 11 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "neutral",
+      "title": "Eisenkot replaces Netanyahu as Israeli PM",
+      "note": "Knesset backs Gadi Eisenkot's minority government. Brent falls 6% to $84.77 on 11 Dec, its lowest settlement since August, on the House vote and the change in Israel. (The Nation, 11 Dec; JINSA, 11 Dec)"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "neutral",
+      "title": "IMF: Iran's seaborne oil exports 'at zero'",
+      "note": "IMF says Iranian exports have effectively stopped under the US blockade; Iran's Hormuz authority says ships calling at Israeli ports from 1 Jan will be barred from the strait for 24 months. (JINSA Iran War Update, 11 Dec; ISW/CTP, 11 Dec)"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "escalation",
+      "title": "Tanker hit NE of Khasab; CENTCOM at 170 redirected",
+      "note": "Outbound tanker struck on its port side 15 nm NE of Khasab (time-delayed UKMTO report); CENTCOM says the blockade has redirected 170 commercial vessels. (UKMTO and CENTCOM via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "neutral",
+      "title": "Trump: would veto NDAA curbs, 'may go offensive'",
+      "note": "Says he would 'have to' veto the NDAA if it limits Iran war funding 'because we may go offensive and just finish it all up'; Saudi defence minister presses him to de-escalate with Tehran. (JINSA Iran War Update, 14 Dec, citing reporters and Axios)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "escalation",
+      "title": "IRGC drones at Ali Al Salem, Kuwait",
+      "note": "Kuwait intercepts drones after the IRGC claims it hit a US drone-control centre at Ali Al Salem Air Base, the first reported Iranian attack on Kuwait since November, in retaliation for a reported US strike on Hengam Island on 13 Dec; GCC and UAE condemn. (Kuwaiti military via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "escalation",
+      "title": "Tanker set ablaze NE of Limah; two crew missing",
+      "note": "Outbound tanker hit by an unidentified projectile 11 nm NE of Limah, Oman, fire on board; Reuters says two Indian crew are missing. CENTCOM rejects IRGC claims that five ships hit mines on 13 Dec. (UKMTO; Reuters and CENTCOM via JINSA Iran War Update, 14 Dec)"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "neutral",
+      "title": "Gulf export recovery stalls as attacks spread",
+      "note": "Kpler data cited by Reuters: crude flows through Hormuz fall from 11.8m b/d in November to about 10.5m b/d in December (pre-war 13.5m); Gulf of Oman ship-to-ship transfers down ~2m b/d from an early-December peak of 6m after attacks on at least four tankers there. (Reuters via JINSA Iran War Update, 14 Dec)"
     }
   ],
   "metrics": {
@@ -556,11 +622,23 @@
           "value": 28,
           "source": "JINSA 9 Nov (620) \u2192 16 Nov (648)",
           "note": "derived from cumulative; JINSA's dated increments for 10\u201316 Nov sum to only 17 (2+2+13), so the 16 Nov cumulative carries an unexplained upward revision of ~11"
+        },
+        {
+          "period": "2026-11-30",
+          "value": 42,
+          "source": "JINSA 30 Nov (692) \u2192 7 Dec (734, as of 9:45 am ET)",
+          "note": "derived from cumulative; intermediate tallies 2 Dec 709, 4 Dec 718; 7 Dec update gives 14 on 5\u20137 Dec"
+        },
+        {
+          "period": "2026-12-07",
+          "value": 28,
+          "source": "JINSA 7 Dec (734) \u2192 14 Dec (762, as of 10:30 am ET)",
+          "note": "derived from cumulative; dated increments 10 (8\u20139 Dec) + 3 (10\u201311 Dec) + 10 (13\u201314 Dec) = 23, with 9 Dec 746 and 11 Dec 749, so ~5 come from 12 Dec or small upward revisions"
         }
       ],
       "latest": 28,
-      "prev": 11,
-      "delta": 17
+      "prev": 42,
+      "delta": -14
     },
     "interference": {
       "label": "Ship attacks (UKMTO-verified)",
@@ -616,10 +694,22 @@
           "value": 10,
           "source": "UKMTO weekly overview w/e 27 Nov (window to 25 Nov), via Middle East Eye, 28 Nov: 10 incidents, 7 in the Strait of Hormuz, incl. three eastbound tankers hit by projectiles within ~17 minutes on 22 Nov (all continued)",
           "note": "relays give UKMTO's incident count, not an attacks-only breakdown; UKMTO warnings in the window (via JINSA 25 and 30 Nov) suggest one of the 10 is the 22 Nov Chabahar incident 'involving military forces', so attacks-only is likely 9"
+        },
+        {
+          "period": "2026-11-23",
+          "value": 4,
+          "source": "UKMTO VRA weekly overview w/e 4 Dec (window to 2 Dec), UKMTO PDF: '5 incidents reported this week: 2 in the Strait of Hormuz, 3 in the Gulf of Oman & none in the Arabian Gulf'; 3 continued, 1 required assistance, 1 unknown, none sunk",
+          "note": "4 of the 5 are typed ATTACK in UKMTO's warnings table, 1 ADVISORY; the Gulf of Aden hijack of MARSA VIRGO is outside the area. Table area split (3 Hormuz / 2 Gulf of Oman) differs from the comment"
+        },
+        {
+          "period": "2026-11-30",
+          "value": 8,
+          "source": "UKMTO VRA weekly overview w/e 11 Dec (window to 9 Dec), via Iran International and Gulf News, 11 Dec: 8 incidents, 2 Strait of Hormuz, 6 Gulf of Oman, none Arabian Gulf; 2 continued, 2 required assistance, 4 unknown, none sunk",
+          "note": "relays give incidents, not an attacks-only breakdown; the window holds the anchored-tanker attacks off Fujairah/Dibba/Khor Fakkan (4\u20136 Dec) and two Hormuz hits on 7 Dec incl. LNG carrier Umm Salal, so all 8 are likely attacks"
         }
       ],
-      "latest": 10,
-      "prev": 6,
+      "latest": 8,
+      "prev": 4,
       "delta": 4
     },
     "transits": {
@@ -679,11 +769,23 @@
           "period": "2026-11-16",
           "value": 48.4,
           "source": "UKMTO w/e 27 Nov (window to 25 Nov), via Middle East Eye: 166 out + 173 in = 339; AIS-observed count not given in relays; ~70% energy carriers, more traffic on the southern route; ~65% below pre-war"
+        },
+        {
+          "period": "2026-11-23",
+          "value": 25.4,
+          "source": "UKMTO w/e 4 Dec (window to 2 Dec), UKMTO PDF: 'UKMTO corroborated 178 transits in the last 7 days (95 outbound, 83 inbound)'; US NCAGS reported 189 facilitated transits, 94% matched to AIS or vessel reporting; AIS-only count not split out; ~80% below pre-conflict",
+          "note": "METHOD BREAK: corroborated-only count, a minimum; not comparable with rows before this one"
+        },
+        {
+          "period": "2026-11-30",
+          "value": 23.0,
+          "source": "UKMTO w/e 11 Dec (window to 9 Dec), via Iran International and Gulf News: 161 corroborated transits (70 outbound, 91 inbound), 110 of them tankers; US NCAGS reported 189 facilitated transits, 94% matched; AIS-only count not given; ~80% below pre-conflict",
+          "note": "same corroborated-only method as the 4 Dec overview, so comparable with 2026-11-23"
         }
       ],
-      "latest": 48.4,
-      "prev": 37.6,
-      "delta": 10.799999999999997
+      "latest": 23.0,
+      "prev": 25.4,
+      "delta": -2.3999999999999986
     },
     "vlcc": {
       "label": "VLCC completions",
@@ -707,25 +809,25 @@
     "label": "Brent backwardation (M1-M3)",
     "unit": "$",
     "meaning": "Brent term structure snapshot, taken Monday when markets reopen. Backwardation (M1 > deferred) = physical tightness. Backwardation EASING (spread shrinking toward 0 / flipping to contango) = tightness relaxing before any headline says so. Update 'curve' each Monday with front-month settlement out to M6, and append the M1-M3 spread to 'spread_history'. Source used: NYMEX Brent Last Day Financial (BZ) contract closes via Yahoo Finance (tickers BZF27.NYM \u2026 BZM27.NYM), which track ICE Brent settlements; cross-check with ICE / Barchart. Seed history replaced 2026-11-08. Earlier Mondays could not be reconstructed: the Dec-26 contract that was M1 until 30 Oct has expired and its history is no longer served.",
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-14",
     "curve": [
       {
         "month": "M1",
-        "price": 89.51
+        "price": 84.59
       },
       {
         "month": "M2",
-        "price": 87.29
+        "price": 83.12
       },
       {
         "month": "M3",
-        "price": 85.52
+        "price": 82.01
       }
     ],
-    "m1_minus_last": 3.990000000000009,
-    "latest": 3.99,
-    "prev": 4.47,
-    "delta": -0.47999999999999954,
+    "m1_minus_last": 2.5799999999999983,
+    "latest": 2.58,
+    "prev": 3.99,
+    "delta": -1.4100000000000001,
     "history": [
       {
         "period": "2026-11-02",
@@ -756,6 +858,11 @@
         "period": "2026-12-07",
         "m1_m3": 3.99,
         "source": "BZG27 89.51 \u2212 BZJ27 85.52, Monday 7 Dec close (Yahoo Finance, last trades ~20:40\u201321:45 UTC); BZH27 87.29"
+      },
+      {
+        "period": "2026-12-14",
+        "m1_m3": 2.58,
+        "source": "BZG27 84.59 \u2212 BZJ27 82.01, Monday 14 Dec close (Yahoo Finance, last trades ~21:15\u201321:45 UTC); BZH27 83.12"
       }
     ],
     "direction_good": "down"
@@ -765,26 +872,6 @@
       "label": "Brent crude",
       "unit": "$/bbl",
       "series": [
-        {
-          "date": "2026-03-22",
-          "close": 99.94
-        },
-        {
-          "date": "2026-03-23",
-          "close": 104.49
-        },
-        {
-          "date": "2026-03-24",
-          "close": 102.22
-        },
-        {
-          "date": "2026-03-25",
-          "close": 108.01
-        },
-        {
-          "date": "2026-03-26",
-          "close": 112.57
-        },
         {
           "date": "2026-03-29",
           "close": 112.78
@@ -1483,11 +1570,31 @@
         },
         {
           "date": "2026-12-07",
-          "close": 89.46
+          "close": 89.89
+        },
+        {
+          "date": "2026-12-08",
+          "close": 90.75
+        },
+        {
+          "date": "2026-12-09",
+          "close": 89.7
+        },
+        {
+          "date": "2026-12-10",
+          "close": 90.18
+        },
+        {
+          "date": "2026-12-11",
+          "close": 84.77
+        },
+        {
+          "date": "2026-12-14",
+          "close": 84.61
         }
       ],
-      "latest": 89.46,
-      "prev": 91.63,
+      "latest": 84.61,
+      "prev": 84.77,
       "source": "live",
       "stale": false
     },
@@ -1495,26 +1602,6 @@
       "label": "US 10Y yield",
       "unit": "%",
       "series": [
-        {
-          "date": "2026-03-23",
-          "close": 4.334
-        },
-        {
-          "date": "2026-03-24",
-          "close": 4.392
-        },
-        {
-          "date": "2026-03-25",
-          "close": 4.328
-        },
-        {
-          "date": "2026-03-26",
-          "close": 4.416
-        },
-        {
-          "date": "2026-03-27",
-          "close": 4.44
-        },
         {
           "date": "2026-03-30",
           "close": 4.342
@@ -2214,34 +2301,54 @@
         {
           "date": "2026-12-07",
           "close": 5.004
+        },
+        {
+          "date": "2026-12-08",
+          "close": 5.004
+        },
+        {
+          "date": "2026-12-09",
+          "close": 4.937
+        },
+        {
+          "date": "2026-12-10",
+          "close": 4.929
+        },
+        {
+          "date": "2026-12-11",
+          "close": 4.883
+        },
+        {
+          "date": "2026-12-14",
+          "close": 4.859
         }
       ],
-      "latest": 5.004,
-      "prev": 5.022,
+      "latest": 4.859,
+      "prev": 4.883,
       "source": "live",
       "stale": false
     }
   },
   "correlations": {
     "launches_vs_brent": {
-      "r": -0.7344821701316692,
-      "n": 7
+      "r": -0.7937538746777033,
+      "n": 9
     },
     "interference_vs_brent": {
-      "r": -0.1702178955821537,
-      "n": 8
+      "r": -0.02461898618164196,
+      "n": 10
     },
     "transits_vs_brent": {
-      "r": -0.1773100365780532,
-      "n": 9
+      "r": 0.3283024908486237,
+      "n": 11
     },
     "vlcc_vs_brent": {
       "r": null,
       "n": 0
     },
     "brent_vs_us10y": {
-      "r": 0.1059715018693469,
-      "n": 147
+      "r": 0.13644928535564207,
+      "n": 148
     }
   }
 }
