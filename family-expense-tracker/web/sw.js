@@ -10,6 +10,7 @@ const SHELL = [
   './js/store.js',
   './js/pdf.js',
   './js/ui.js',
+  './js/finance.js',
   './js/vendor/supabase.js',
   './js/vendor/jspdf.umd.min.js',
   './manifest.webmanifest',
