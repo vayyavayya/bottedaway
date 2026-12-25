@@ -8,7 +8,9 @@
 //   variable — everything else: the day-to-day spending the outlook and the
 //              weekly burn rate are about.
 
-export const FIXED_CATEGORY = /rent|housing|miete|wohnen|utilit|strom|energie|insurance|versicher|tax|steuer|loan|kredit|darlehen|tilgung|mortgage/i;
+import { txnName } from './ui.js';
+
+export const FIXED_CATEGORY =/rent|housing|miete|wohnen|utilit|strom|energie|insurance|versicher|tax|steuer|loan|kredit|darlehen|tilgung|mortgage/i;
 const LOAN_CATEGORY = /loan|kredit|darlehen|tilgung|mortgage/i;
 const EXEMPT_CATEGORY = /health|medic|pharm|apothek|grocer|lebensmittel|kids|kinder|child|transport/i;
 
@@ -131,7 +133,7 @@ export function monthOutlook({ txns, loans = [], monthStart, today }) {
   const aboveDays = days.filter((d) => d.aboveNormal)
     .map((d) => {
       const top = (byDay.get(d.day) || []).sort((a, b) => b.amount - a.amount)[0];
-      return { date: `${key}-${String(d.day).padStart(2, '0')}`, spent: d.spent, topMerchant: top?.merchant || top?.description || null };
+      return { date: `${key}-${String(d.day).padStart(2, '0')}`, spent: d.spent, topMerchant: top ? txnName(top, '') || null : null };
     })
     .sort((a, b) => b.spent - a.spent);
 
@@ -246,12 +248,12 @@ export function headsUpCandidates({ txns, loans = [], reviewedIds = new Set(), t
   const recent = variable.filter((t) => t.txn_date >= since && t.txn_date <= todayIso);
   const firstSeen = new Map();
   for (const t of [...variable].sort((a, b) => (a.txn_date < b.txn_date ? -1 : 1))) {
-    const k = (t.merchant || t.description || '').toLowerCase();
+    const k = txnName(t, '').toLowerCase();
     if (k && !firstSeen.has(k)) firstSeen.set(k, t.id);
   }
   const merchantCount = new Map();
   for (const t of recent) {
-    const k = (t.merchant || t.description || '').toLowerCase();
+    const k = txnName(t, '').toLowerCase();
     merchantCount.set(k, (merchantCount.get(k) || 0) + 1);
   }
 
@@ -260,7 +262,7 @@ export function headsUpCandidates({ txns, loans = [], reviewedIds = new Set(), t
     if (reviewedIds.has(t.id) || EXEMPT_CATEGORY.test(catName(t))) continue;
     const amt = Number(t.amount);
     if (amt < floor) continue;
-    const k = (t.merchant || t.description || '').toLowerCase();
+    const k = txnName(t, '').toLowerCase();
     let reason = null, score = 0;
     if (amounts.length >= 10 && amt >= p90 && amt >= 3 * median) {
       reason = 'Bigger than 90% of your purchases'; score = amt / median + 2;
@@ -276,7 +278,7 @@ export function headsUpCandidates({ txns, loans = [], reviewedIds = new Set(), t
   // One per merchant, highest score first.
   const seen = new Set();
   return picks.sort((a, b) => b.score - a.score)
-    .filter((p) => { const k = (p.txn.merchant || p.txn.description || '').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .filter((p) => { const k = txnName(p.txn, '').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, limit)
     .map(({ txn, reason }) => ({ txn, reason }));
 }

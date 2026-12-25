@@ -1,6 +1,6 @@
 import { supabase, CONFIG_OK, DEFAULT_CURRENCY } from './supabaseClient.js';
 import * as store from './store.js';
-import { money, fmtDate, monthLabel, esc, donutSVG, outlookSVG, toast, DOC_TYPES } from './ui.js';
+import { money, fmtDate, monthLabel, esc, txnName, donutSVG, outlookSVG, toast, DOC_TYPES } from './ui.js';
 import { monthOutlook, burnRate, loanSchedule, headsUpCandidates, matchesLoan } from './finance.js';
 
 const APP_VERSION = '2026-10-27.1';
@@ -484,7 +484,7 @@ function headsUpCard(candidates, verdicts) {
   const cur = state.currency;
   const items = candidates.map(({ txn, reason }) => `<div class="hu-item">
       <div class="hu-body">
-        <div class="t">${esc(txn.merchant || txn.description || 'Purchase')} · <strong>${money(txn.amount, txn.currency || cur)}</strong></div>
+        <div class="t">${esc(txnName(txn, 'Purchase'))} · <strong>${money(txn.amount, txn.currency || cur)}</strong></div>
         <div class="s">${fmtDate(txn.txn_date)} · ${esc(reason)}</div>
       </div>
       <div class="hu-actions">
@@ -514,7 +514,7 @@ function openReviewSheet(txnId, reason) {
   const t = state.span.find((x) => x.id === txnId);
   if (!t) return;
   showSheet(`
-    <h2>🤔 ${esc(t.merchant || t.description || 'Purchase')} · ${money(t.amount, t.currency || state.currency)}</h2>
+    <h2>🤔 ${esc(txnName(t, 'Purchase'))} · ${money(t.amount, t.currency || state.currency)}</h2>
     <p class="muted" style="margin:0 0 12px">${fmtDate(t.txn_date)} · ${esc(t.categories?.name || 'Uncategorized')}${reason ? ` · ${esc(reason)}` : ''}</p>
     <form id="rv-form">
       <div class="field"><label>What was it?</label>
@@ -557,7 +557,7 @@ function openVerdictSheet(txnId) {
   const r = (state.reviews || []).find((x) => x.transaction_id === txnId);
   if (!r) return;
   const t = state.span.find((x) => x.id === txnId);
-  const title = t ? `${esc(t.merchant || t.description || 'Purchase')} · ${money(t.amount, t.currency || state.currency)}` : esc(r.what || 'Purchase');
+  const title = t ? `${esc(txnName(t, 'Purchase'))} · ${money(t.amount, t.currency || state.currency)}` : esc(r.what || 'Purchase');
   showSheet(`<h2>🤔 ${title}</h2>${t ? `<p class="muted" style="margin:0 0 12px">${fmtDate(t.txn_date)}</p>` : ''}${verdictBlock(r)}`);
 }
 
@@ -752,7 +752,7 @@ function openFlowSheet(direction, rows) {
   const items = sorted.map((t) => `<div class="item">
       <div class="ic">${esc(t.categories?.icon || (credit ? '💰' : '💳'))}</div>
       <div class="body">
-        <div class="t">${esc(t.merchant || t.description || 'Transaction')}</div>
+        <div class="t">${esc(txnName(t))}</div>
         <div class="s">${fmtDate(t.txn_date)} · ${esc(t.categories?.name || (credit ? 'Income' : 'Uncategorized'))}${t.source === 'bank_feed' ? '' : ' · 🧾'}</div>
       </div>
       <div class="amt ${credit ? 'credit' : ''}">${credit ? '+' : ''}${money(t.amount, t.currency || state.currency)}</div>
@@ -773,7 +773,7 @@ function openCategorySheet(catId, byCat, debits) {
   const items = rows.map((t) => `<div class="item">
       <div class="ic">${esc(g.icon)}</div>
       <div class="body">
-        <div class="t">${esc(t.merchant || t.description || 'Transaction')}</div>
+        <div class="t">${esc(txnName(t))}</div>
         <div class="s">${fmtDate(t.txn_date)}${t.source === 'bank_feed' ? '' : ' · 🧾 scanned'}</div>
       </div>
       <div class="amt">${money(t.amount, t.currency || state.currency)}</div>
@@ -791,7 +791,7 @@ function txnRow(t) {
   return `<div class="item">
     <div class="ic">${esc(cat.icon || (credit ? '💰' : '💳'))}</div>
     <div class="body">
-      <div class="t">${esc(t.merchant || t.description || 'Transaction')}</div>
+      <div class="t">${esc(txnName(t))}</div>
       <div class="s">${fmtDate(t.txn_date)} · ${esc(cat.name || 'Uncategorized')}</div>
     </div>
     <div class="amt ${credit ? 'credit' : ''}">${credit ? '+' : ''}${money(t.amount, t.currency || state.currency)}</div>
@@ -806,7 +806,7 @@ function insightLines(total, prev, byCat, debits) {
     const pct = Math.round((byCat[0].value / total) * 100);
     lines.push(`Biggest category: <strong>${esc(byCat[0].icon)} ${esc(byCat[0].name)}</strong> — ${money(byCat[0].value, cur)} (${pct}%).`);
   }
-  const merchants = groupBy(debits, (t) => t.merchant || t.description || 'Other');
+  const merchants = groupBy(debits, (t) => txnName(t, 'Other'));
   const topM = merchants.sort((a, b) => b.value - a.value)[0];
   if (topM && topM.key !== 'Other') {
     lines.push(`Most spent at <strong>${esc(topM.key)}</strong>: ${money(topM.value, cur)}.`);
@@ -1027,7 +1027,7 @@ async function openDocSheet(docId) {
   } else if (transactions.length) {
     const rows = transactions.map((t) => `<div class="item">
       <div class="ic">${esc(t.categories?.icon || '💳')}</div>
-      <div class="body"><div class="t">${esc(t.merchant || t.description)}</div>
+      <div class="body"><div class="t">${esc(txnName(t, ''))}</div>
         <div class="s">${fmtDate(t.txn_date)}</div></div>
       <div class="amt ${t.direction === 'credit' ? 'credit' : ''}">${t.direction === 'credit' ? '+' : ''}${money(t.amount, t.currency || state.currency)}</div>
     </div>`).join('');

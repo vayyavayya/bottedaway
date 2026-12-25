@@ -22,6 +22,22 @@ export function monthLabel(date) {
   return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 }
 
+// Display name of a transaction. Payment processors hide the real shop: a PayPal
+// debit arrives with the processor as merchant and the shop only inside the bank
+// text ("… Ihr Einkauf bei <shop> …") or after a star ("PAYPAL *<shop>"). Show the
+// shop so a month of train tickets doesn't read as one big "PayPal" line.
+export function txnName(t, fallback = 'Transaction') {
+  const m = String(t?.merchant || '').trim();
+  const d = String(t?.description || '').trim();
+  if (/^paypal\b/i.test(m) || /^paypal\s*\*/i.test(d)) {
+    const bought = d.match(/Ihr Einkauf bei\s+(.+?)(?:\s+PayPal\b|\s*\n|$)/i);
+    const star = `${m} ${d}`.match(/paypal\s*\*\s*([^\n,]+)/i);
+    const shop = (bought?.[1] || star?.[1] || '').replace(/\s+/g, ' ').trim();
+    if (shop && !/^paypal/i.test(shop)) return `${shop} (PayPal)`;
+  }
+  return m || d || fallback;
+}
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
